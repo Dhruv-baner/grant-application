@@ -9,7 +9,7 @@ import re
 from collections import Counter
 from dataclasses import dataclass
 
-from ..drafting.german import (ACTIVITIES_INTRO_DE, ACTIVITIES_INTRO_EN, HEADINGS_DE, LABELS_DE, costs_text_de)
+from ..drafting.german import (ACTIVITIES_INTRO_DE, ACTIVITIES_INTROS_EN, HEADINGS_DE, LABELS_DE, costs_text_de)
 from ..drafting.models import CostSection, Draft, Note
 from ..drafting.template import PLACEHOLDER, refresh_placeholder_note
 from ..engine.models import CalcResult
@@ -77,7 +77,7 @@ def _items(draft: Draft, protector: Protector):
     for s in draft.sections:
         paras = []
         for i, (label, body) in enumerate(paragraphs(s.text)):
-            if s.id == "activities" and body.strip() == ACTIVITIES_INTRO_EN:
+            if s.id == "activities" and body.strip() in ACTIVITIES_INTROS_EN:
                 paras.append((label, None, ACTIVITIES_INTRO_DE))
             else:
                 items[f"{s.id}.p{i}"] = protector.protect(body)

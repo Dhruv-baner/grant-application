@@ -19,9 +19,10 @@ LABELS_DE = {
     "Project goal": "Projektziel",
     "About the company": "Über das Unternehmen",
 }
-ACTIVITIES_INTRO_EN = "Work planned or under way, in the client's words. Each activity relates to the open technical question above."
-ACTIVITIES_INTRO_DE = ("Geplante oder laufende Arbeiten, in den Worten des Kunden. "
-                       "Jede Tätigkeit bezieht sich auf die oben genannte offene technische Frage.")
+ACTIVITIES_INTRO_EN = "Work planned or under way, in the client's words."
+ACTIVITIES_INTRO_DE = "Geplante oder laufende Arbeiten, in den Worten des Kunden."
+# Drafts saved before the template stopped claiming a link to the open question still carry the longer sentence.
+ACTIVITIES_INTROS_EN = (ACTIVITIES_INTRO_EN, ACTIVITIES_INTRO_EN + " Each activity relates to the open technical question above.")
 SUBTITLE_DE = "Antrag auf Bescheinigung nach dem Forschungszulagengesetz (BSFZ)"
 MARK_DE = "ENTWURF, maschinell übersetzt. Vor dem Versand von einer deutschsprachigen Person prüfen."
 

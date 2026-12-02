@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 
-AI_TASKS = ("judge", "critic", "writer", "translate", "research")
+AI_TASKS = ("judge", "critic", "writer", "translate", "research", "extract")
 DEFAULT_MODEL = "claude-sonnet-5-5"
 
 

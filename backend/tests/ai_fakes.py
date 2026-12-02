@@ -97,7 +97,7 @@ def writer_ok(**changes):
                         "normal pump noise with so little computing power on the chip.\n\n"
                         "What is new: An early-warning sensor for pump bearings that works within the limited computing power of a "
                         "small battery-powered chip. This is not known to be possible today."),
-        "activities": {"intro": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "activities": {"intro": "Work planned or under way, in the client's words.",
                        "bullets": ["Three signal-processing methods are being tested on a test rig.",
                                    "A university lab carries out part of the signal-processing research.",
                                    "Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"]},
@@ -151,3 +151,36 @@ def translator(table=None, back_table=None, mutate: Callable[[dict], dict] | Non
         key = "en" if back else "de"
         return j({"items": [{"id": k, key: v} for k, v in out.items()]})
     return reply
+
+
+# --- the document reader ------------------------------------------------------------------------------
+
+EMAIL = """From: Anna Muster <anna@musterfeld.example>
+Subject: Funding for our sensor project
+
+Hello, we are Musterfeld Sensorik GmbH in Augsburg. We make vibration sensors for industrial pumps. We have 85 employees and revenue of about EUR 14 million.
+We want a sensor that warns of bearing damage in a pump weeks before it fails.
+Nobody knows yet whether the early signal can be told apart from normal pump noise with so little computing power on the chip.
+Four engineers work on it, about 60% of their time. The project started in 2025.
+For 2026 we expect personnel costs of EUR 280,000, EUR 50,000 for a university lab, and EUR 20,000 depreciation on the test rig.
+"""
+
+
+def extract_ok(extra=None, drop=()):
+    items = [
+        ("company_name", "Musterfeld Sensorik GmbH", "we are Musterfeld Sensorik GmbH in Augsburg"),
+        ("employees", 85, "We have 85 employees"),
+        ("annual_revenue", 14000000, "revenue of about EUR 14 million"),
+        ("registered_in_germany", "yes", "Musterfeld Sensorik GmbH in Augsburg"),
+        ("problem", "We want a sensor that warns of bearing damage in a pump weeks before it fails.",
+         "We want a sensor that warns of bearing damage in a pump weeks before it fails."),
+        ("uncertainty", "Nobody knows yet whether the early signal can be told apart from normal pump noise with so little computing power on the chip.",
+         "Nobody knows yet whether the early signal can be told apart from normal pump noise"),
+        ("project_start_year", 2025, "The project started in 2025"),
+        ("time_share_percent", 60, "about 60% of their time"),
+        ("year.2026.personnel", 280000, "personnel costs of EUR 280,000"),
+        ("year.2026.contractors", 50000, "EUR 50,000 for a university lab"),
+        ("year.2026.depreciation", 20000, "EUR 20,000 depreciation on the test rig"),
+    ]
+    items = [i for i in items if i[0] not in drop] + list(extra or [])
+    return j({"suggestions": [{"field": f, "value": v, "quote": q} for f, v, q in items]})

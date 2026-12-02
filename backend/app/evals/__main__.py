@@ -26,6 +26,20 @@ def show(report: dict) -> None:
             print(f"  {name:<16}{s['accuracy']:>6.0%}   false green {s['false_green']}, false red {s['false_red']}")
         if report.get("routing"):
             print(f"\nCheapest model that is good enough: {report['routing']['model']} (best accuracy {report['routing']['best_accuracy']:.0%})")
+    def line(name, s):
+        b = s["buckets"]
+        print(f"  {name:<22} right {b['right']:>2}, said needs-info {b['needs_info']:>2}, wrong degree {b['off']:>2}, costly {b['costly_green'] + b['costly_red']:>2}"
+              f"   (right on {s['committed_correct']} of the {s['committed']} it committed to)")
+    print("\nWhere every answer landed:")
+    line("rules", r)
+    if report.get("final"):
+        line("rules and AI together", report["final"])
+    print("\nBy group of cases (only the last was written before the rules were improved, and never used to tune anything):")
+    for sp, label in (("dev", "development"), ("test", "test (seen early)"), ("frozen", "frozen")):
+        g = report["splits"]["rules"].get(sp)
+        if g and g["n"]:
+            b = g["buckets"]
+            print(f"  {label:<20}{g['n']:>3} cases: right {g['correct']:>2}, said needs-info {b['needs_info']:>2}, wrong degree {b['off']:>2}, costly {b['costly_green'] + b['costly_red']:>2}")
     f, b = report["faithfulness"], report["robustness"]
     print(f"\nDraft faithfulness: {f['passed']}/{f['checked']} cases pass. Awkward input: {b['passed']}/{b['checked']} handled.")
     for x in f["failures"] + [r for r in b["results"] if not r["ok"]]:

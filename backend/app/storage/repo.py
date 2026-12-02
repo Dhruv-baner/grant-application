@@ -9,7 +9,7 @@ from ..drafting.template import EditError, apply_edit, build_draft
 from ..eligibility import EligibilityResult, screen
 from ..engine import CalcResult, EngineInputError, calculate
 from ..intake import Intake
-from .models import AiReview, AuditEvent, DraftVersion, Enquiry, ResearchDecision, ResearchRun, utcnow
+from .models import AiFeedback, AiReview, EvalRun, AuditEvent, DraftVersion, Enquiry, ResearchDecision, ResearchRun, utcnow
 
 STATUSES = ("new", "drafted", "reviewed", "sent")
 TRANSITIONS = {
@@ -223,3 +223,42 @@ def set_research_decision(session: Session, enquiry: Enquiry, run: ResearchRun, 
     session.add(ResearchDecision(run_id=run.id, finding_index=index, decision=decision))
     _log(session, enquiry, "research_decision", run=run.id, finding=index, decision=decision)
     session.commit()
+
+
+def set_feedback(session: Session, enquiry: Enquiry, version: int, target: str, ref: str, useful: Optional[bool]) -> None:
+    get_version(enquiry, version)                       # raises NotFound for a version that does not exist
+    session.add(AiFeedback(enquiry_id=enquiry.id, version=version, target=target, ref=ref, useful=useful))
+    session.commit()
+
+
+def _latest_marks(rows) -> dict[tuple, Optional[bool]]:
+    latest: dict[tuple, Optional[bool]] = {}
+    for r in rows:                                      # rows arrive oldest first, so the last one wins
+        latest[(r.enquiry_id, r.version, r.target, r.ref)] = r.useful
+    return latest
+
+
+def feedback_for(session: Session, enquiry_id: int, version: int) -> dict[str, bool]:
+    rows = session.scalars(select(AiFeedback).where(AiFeedback.enquiry_id == enquiry_id, AiFeedback.version == version).order_by(AiFeedback.id))
+    return {f"{t}:{ref}": v for (_, _, t, ref), v in _latest_marks(rows).items() if v is not None}
+
+
+def feedback_summary(session: Session) -> dict[str, dict[str, int]]:
+    out: dict[str, dict[str, int]] = {}
+    for (_, _, target, _), useful in _latest_marks(session.scalars(select(AiFeedback).order_by(AiFeedback.id))).items():
+        if useful is None:
+            continue
+        bucket = out.setdefault(target, {"useful": 0, "not_useful": 0})
+        bucket["useful" if useful else "not_useful"] += 1
+    return out
+
+
+def save_eval_run(session: Session, scope: str, model: str, payload: dict) -> EvalRun:
+    row = EvalRun(scope=scope, model=model, payload=payload)
+    session.add(row)
+    session.commit()
+    return row
+
+
+def latest_eval_run(session: Session) -> Optional[EvalRun]:
+    return session.scalars(select(EvalRun).order_by(EvalRun.id.desc()).limit(1)).first()

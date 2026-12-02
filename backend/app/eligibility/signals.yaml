@@ -7,7 +7,9 @@
 # Phrases right after "not", "no", "kein", "nicht", "ohne" and similar are ignored (crude negation guard).
 # A criterion is "covered" at a score of 2 or more. Words in the criterion's own field count in full,
 # words in other fields count half.
-version: "1"
+# Version 2 added: plain-language phrasing (people say "we do not know whether", not "technical uncertainty"), wording that marks work as
+# new only for the company, and a few everyday routine-work signals. Each is a family of phrases, chosen on the development cases only.
+version: "2"
 
 criteria:
   new_knowledge:
@@ -54,6 +56,15 @@ signals:
     weight: 1
     phrases: ["first of its kind", "for the first time", "erstmals", "zum ersten mal"]
 
+  - id: nk_nobody_has
+    criterion: new_knowledge
+    weight: 2
+    phrases: ["nobody has", "no one has", "nobody sells", "no one sells", "has not been shown", "have not been shown", "not been demonstrated", "has not been demonstrated", "we have not found", "we do not know of", "we don't know of", "kennt niemand", "ist uns nicht bekannt", "kennen wir nicht", "wir kennen keine", "nicht nachgewiesen"]
+  - id: nk_compared
+    criterion: new_knowledge
+    weight: 1
+    phrases: ["current methods", "current solutions", "so far", "until now", "bisher", "bislang", "derzeit"]
+
   # ---- technical uncertainty -----------------------------------------------------------------
   - id: un_nobody_knows
     criterion: uncertainty
@@ -67,6 +78,10 @@ signals:
     criterion: uncertainty
     weight: 2
     phrases: ["risk of failure", "technical risk", "may not work", "might not work", "could fail", "no guarantee", "technisches risiko", "scheitern", "keine garantie"]
+  - id: un_plain
+    criterion: uncertainty
+    weight: 2
+    phrases: ["we do not know", "we don't know", "we are not sure", "we are not certain", "we cannot tell", "we can't tell", "we cannot say", "unclear whether", "unclear if", "unclear how", "not clear whether", "not clear if", "not clear how", "open whether", "open how", "wir wissen nicht", "wir sind nicht sicher", "wir können nicht sagen", "unklar, ob", "unklar ob", "ist offen", "offen, ob"]
   - id: un_unclear
     criterion: uncertainty
     weight: 1
@@ -101,6 +116,10 @@ signals:
     criterion: systematic
     weight: 1
     phrases: ["testing", "tested", "prototype", "prototyp", "simulation", "measurement", "messung", "benchmark", "trial", "validat", "validier", "evaluat", "iterat", "erprobung", "compar"]
+  - id: sy_plain
+    criterion: systematic
+    weight: 1
+    phrases: ["record", "measure", "we log", "log every", "we count", "count how many", "varied", "vary", "aufzeichn", "messen", "zählen"]
   - id: sy_documented
     criterion: systematic
     weight: 1
@@ -131,3 +150,31 @@ signals:
     criterion: routine
     weight: 1
     phrases: ["configur", "customis", "customiz", "konfigur", "anpassung", "maintenance", "wartung", "bugfix", "bug fix", "rollout", "roll-out"]
+  - id: ro_company_new
+    criterion: routine
+    weight: 1
+    phrases: ["new for us", "new to us", "new for our", "new to our", "new in our", "neu für uns", "für uns neu", "für uns ist es neu"]
+  - id: ro_common
+    criterion: routine
+    weight: 2
+    phrases: ["common in our", "common in the industry", "common in our industry", "üblich", "branchenüblich", "gängig"]
+  - id: ro_standard_word
+    criterion: routine
+    weight: 1
+    phrases: ["standard"]
+  - id: ro_competitors
+    criterion: routine
+    weight: 1
+    phrases: ["competitors already", "competitors have", "wettbewerber haben"]
+  - id: ro_agile
+    criterion: routine
+    weight: 1
+    phrases: ["agile", "sprint", "scrum"]
+  - id: ro_customers
+    criterion: routine
+    weight: 1
+    phrases: ["customers will", "customers like", "whether customers", "kunden gefallen"]
+  - id: ro_training
+    criterion: routine
+    weight: 1
+    phrases: ["training session", "schulung"]

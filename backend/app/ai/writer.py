@@ -29,22 +29,27 @@ def facts(intake: Intake) -> str:
     return " ".join(p for p in parts if p)
 
 
-def sources(intake: Intake, draft: Draft) -> list[str]:
+def sources(intake: Intake, draft: Draft, answers: list[tuple[str, str]] | None = None) -> list[str]:
     free = [intake.company_name, intake.company_description, intake.project_title or "", intake.problem,
             intake.uncertainty, intake.novelty, intake.approach, draft.title]
-    return free + [facts(intake)] + [section_text(draft, s) for s in SECTIONS]
+    given = [f"{q} {a}" for q, a in (answers or [])]
+    return free + given + [facts(intake)] + [section_text(draft, s) for s in SECTIONS]
 
 
-def build_prompt(intake: Intake, draft: Draft) -> str:
+def build_prompt(intake: Intake, draft: Draft, answers: list[tuple[str, str]] | None = None) -> str:
     fields = [untrusted(f, getattr(intake, f) or "(empty)") for f in ("company_description", "problem", "uncertainty", "novelty", "approach")]
     current = [untrusted(f"draft_{s}", section_text(draft, s)) for s in SECTIONS]
-    return ("Rewrite the three sections.\n\nWhat the client wrote:\n\n" + "\n\n".join(fields) +
-            "\n\nThe current draft of each section:\n\n" + "\n\n".join(current))
+    prompt = ("Rewrite the three sections.\n\nWhat the client wrote:\n\n" + "\n\n".join(fields) +
+              "\n\nThe current draft of each section:\n\n" + "\n\n".join(current))
+    if answers:
+        blocks = [untrusted("client_answer", f"Question: {q}\nAnswer: {a}") for q, a in answers]
+        prompt += "\n\nThe client's answers to follow-up questions:\n\n" + "\n\n".join(blocks)
+    return prompt
 
 
-def _validate(data: dict, intake: Intake, draft: Draft) -> WriterOut:
+def _validate(data: dict, intake: Intake, draft: Draft, answers=None) -> WriterOut:
     out: WriterOut = parse(WriterOut, data)
-    src = sources(intake, draft)
+    src = sources(intake, draft, answers)
     problems: list[str] = []
 
     new_sections = {
@@ -78,9 +83,9 @@ def _validate(data: dict, intake: Intake, draft: Draft) -> WriterOut:
     return out
 
 
-def rewrite(llm: LLM, intake: Intake, draft: Draft) -> Draft:
-    out = run_task(llm, task="writer", system=WRITER_SYSTEM, user=build_prompt(intake, draft), max_tokens=4000,
-                   validate=lambda data: _validate(data, intake, draft))
+def rewrite(llm: LLM, intake: Intake, draft: Draft, answers: list[tuple[str, str]] | None = None) -> Draft:
+    out = run_task(llm, task="writer", system=WRITER_SYSTEM, user=build_prompt(intake, draft, answers), max_tokens=4000,
+                   validate=lambda data: _validate(data, intake, draft, answers))
     new = draft.model_copy(deep=True)
     new.source = "ai"
     for s in new.sections:

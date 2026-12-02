@@ -97,7 +97,7 @@ def _activities(intake: Intake, calc: CalcResult, elig: EligibilityResult) -> Dr
     if any(y.contractors > 0 for y in calc.years):
         bullets.append("Part of the work is carried out by an external contractor. "
                        + ph("contractor name, what they do, and that their work is itself R&D"))
-    text = "Work planned or under way, in the client's words. Each activity relates to the open technical question above."
+    text = "Work planned or under way, in the client's words."
     status = _criterion(elig, "systematic").status
     rating = {
         "covered": Rating(level="strong", reason="A systematic approach is shown in the text (experiments, tests or a plan)."),

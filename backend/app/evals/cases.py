@@ -25,6 +25,8 @@ class Case(BaseModel):
     truth: Truth
     why: str
     request: CaseRequest
+    # "test" cases are kept aside, and "frozen" cases were written and frozen before the rules were improved. Nothing (rules, prompts, thresholds) may be tuned by looking at them.
+    split: Literal["dev", "test", "frozen"] = "dev"
 
 
 def load_cases(path: Path | None = None) -> tuple[str, list[Case]]:

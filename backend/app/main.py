@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -10,14 +11,19 @@ from .api.eligibility import router as eligibility_router
 from .api.enquiries import router as enquiries_router
 from .api.evals import router as evals_router
 from .api.export import router as export_router
+from .api.feedback import router as feedback_router
 from .api.research import router as research_router
 from .api.schemes import router as schemes_router
+from .api.suggest import router as suggest_router
 from .config import get_settings
 from .db import database_ok, init_db
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    init_db()          # creates the tables on first start
+    try:
+        init_db()      # creates the tables on first start
+    except Exception:  # a missing or unreachable database must not take the whole app down: /health will say so
+        logging.getLogger("startup").exception("Could not prepare the database at startup. It will be tried again on first use.")
     yield
 
 
@@ -43,6 +49,8 @@ app.include_router(ai_router)
 app.include_router(evals_router)
 app.include_router(research_router)
 app.include_router(schemes_router)
+app.include_router(feedback_router)
+app.include_router(suggest_router)
 
 
 @app.get("/health")

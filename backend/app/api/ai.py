@@ -4,7 +4,7 @@ from contextlib import contextmanager
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from sqlalchemy.orm import Session
 
 from ..ai import budget
@@ -162,17 +162,37 @@ def _latest_english(session: Session, enquiry_id: int):
     return enquiry, current, Intake.model_validate(current.intake), Draft.model_validate(current.draft)
 
 
+class Answer(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    question: str = Field(min_length=1, max_length=600)
+    answer: str = Field(min_length=1, max_length=2000)
+
+    @field_validator("question", "answer", mode="before")
+    @classmethod
+    def tidy(cls, v):
+        return v.replace("\x00", "").strip() if isinstance(v, str) else v
+
+
+class RewriteBody(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    answers: list[Answer] = Field(default=[], max_length=5)
+
+
 @router.post("/enquiries/{enquiry_id}/ai/rewrite", response_model=EnquiryDetail)
-def ai_rewrite(enquiry_id: int, session: Session = Depends(get_session), llm: Optional[LLM] = Depends(get_llm)):
-    """Rewrites the text sections in BSFZ style. The result is a new version, and nothing is overwritten."""
+def ai_rewrite(enquiry_id: int, body: RewriteBody = RewriteBody(), session: Session = Depends(get_session),
+               llm: Optional[LLM] = Depends(get_llm)):
+    """Rewrites the text sections in BSFZ style, using the client's answers to follow-up questions if there are any.
+    The result is a new version, and nothing is overwritten."""
     llm = _guard_ai(lambda: require_llm(llm))
     enquiry, current, intake, draft = _latest_english(session, enquiry_id)
     if draft.language != "en":
         raise HTTPException(409, "The rewrite works on the English draft. Open an English version and rewrite that.")
     with metered(session, llm, 1) as llm:
-        new = _guard_ai(lambda: rewrite(llm, intake, draft))
-    _guard(lambda: repo.add_ai_version(session, enquiry.id, new, f"AI rewrite of version {current.version}",
-                                       "ai_rewrite", model=get_settings().model_for("writer")))
+        pairs = [(a.question, a.answer) for a in body.answers if a.answer]
+        new = _guard_ai(lambda: rewrite(llm, intake, draft, pairs))
+    used = f" using {len(pairs)} answer{'s' if len(pairs) != 1 else ''}" if pairs else ""
+    _guard(lambda: repo.add_ai_version(session, enquiry.id, new, f"AI rewrite of version {current.version}{used}",
+                                       "ai_rewrite", model=get_settings().model_for("writer"), answers=len(pairs)))
     return _detail(repo.get(session, enquiry.id))
 
 

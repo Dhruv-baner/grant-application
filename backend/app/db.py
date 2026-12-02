@@ -29,7 +29,10 @@ def build_engine(url: str) -> Engine:
     url = normalize_url(url)
     if url.startswith("sqlite"):
         if url.startswith("sqlite:///./"):
-            Path(url.removeprefix("sqlite:///./")).parent.mkdir(parents=True, exist_ok=True)
+            try:
+                Path(url.removeprefix("sqlite:///./")).parent.mkdir(parents=True, exist_ok=True)
+            except OSError:
+                pass       # a read-only disk: the connection will fail later, and /health reports it
         return create_engine(url, future=True, connect_args={"check_same_thread": False})
     # Serverless: every request may be a new process, so keep no pool of our own (the host's pooler does that), and
     # never use server-side prepared statements, which a transaction pooler (PgBouncer) cannot handle.

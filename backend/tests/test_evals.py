@@ -1,3 +1,4 @@
+import hashlib
 import json
 from collections import Counter
 
@@ -175,11 +176,43 @@ def test_without_an_ai_the_report_says_so():
 
 def test_the_rules_baseline_is_recorded_honestly():
     r = evaluate(CASES, LABEL_SOURCE)
-    wrong = {row["id"] for row in r["rows"] if row["rules"] != row["truth"]}
-    assert {"tr-01", "tr-02", "tr-03"} <= wrong                                          # the buzzword traps fool the rules
-    assert {"pw-01", "pw-02", "pw-03"} <= wrong                                          # and plain words are missed
-    assert r["rules"]["false_green"] == 3 and r["rules"]["false_red"] == 0
+    assert r["rules"]["false_green"] == 0 and r["rules"]["false_red"] == 0         # on all 58 cases the rules never made a costly mistake
+    for case in (c for c in CASES if c.category == "trap_buzzwords"):
+        assert rules_verdict(case) != "likely_rd", case.id                          # buzzwords alone no longer earn a green light
     assert rules_verdict(next(c for c in CASES if c.id == "rd-01")) == "likely_rd"
+
+
+def test_the_frozen_result_is_a_tripwire_not_a_target():
+    """The rules were improved on the development cases only, then run once on the 30 frozen ones. They got 12 of 30 right, against
+    13 of 17 on the cases they were improved on. If this number ever moves, someone looked at the frozen cases to change the rules.
+    Say so in the README, or write a new frozen set."""
+    s = evaluate(CASES, LABEL_SOURCE)["splits"]["rules"]
+    assert (s["frozen"]["n"], s["frozen"]["correct"]) == (30, 12)
+    assert s["frozen"]["false_green"] == s["frozen"]["false_red"] == 0
+    assert s["dev"]["accuracy"] > s["frozen"]["accuracy"]                            # the gap that tuning on your own test set produces
+
+
+FROZEN_FINGERPRINT = "62087d54c8f6effdf1c75aeab1d73cc628cd867b25659b40bee6ededae542345"
+
+
+def test_the_frozen_cases_are_exactly_the_ones_written_before_the_rules_were_improved():
+    frozen = [c for c in load_cases()[1] if c.split == "frozen"]
+    assert len(frozen) == 30 and all(c.id.startswith("f-") for c in frozen)
+    raw = [c for c in json.loads(case_files.CASES_PATH.read_text(encoding="utf-8"))["cases"] if c["split"] == "frozen"]
+    fingerprint = hashlib.sha256(json.dumps(raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    assert fingerprint == FROZEN_FINGERPRINT, "A frozen case was edited. Frozen means frozen: write a new set instead."
+
+
+def test_the_three_groups_have_the_agreed_sizes_and_cover_every_kind():
+    sizes = Counter(c.split for c in CASES)
+    assert (sizes["dev"], sizes["test"], sizes["frozen"]) == (17, 11, 30)
+    assert {c.category for c in CASES if c.split == "frozen"} >= {"clear_rd", "clear_routine", "borderline", "trap_buzzwords", "plain_words", "german", "thin", "injection"}
+    assert {c.language for c in CASES if c.split == "frozen"} == {"en", "de"}
+
+
+def test_the_report_can_skip_the_free_extras():
+    r = evaluate(CASES[:3], LABEL_SOURCE, extras=False)
+    assert "faithfulness" not in r and "robustness" not in r and r["n_cases"] == 3
 
 
 # --- faithfulness and awkward input -------------------------------------------------------------------
@@ -242,7 +275,7 @@ def test_the_command_line_runs_without_a_key_and_can_save(monkeypatch, tmp_path,
     monkeypatch.setattr("sys.argv", ["evals", "--write"])
     assert main() == 0
     text = capsys.readouterr().out
-    assert "Draft faithfulness: 28/28" in text and "Wrong answers by the rules" in text
+    assert f"Draft faithfulness: {len(CASES)}/{len(CASES)}" in text and "Wrong answers by the rules" in text and "frozen" in text
     assert json.loads(out.read_text())["rules"]["n"] == len(CASES)
 
 
@@ -266,3 +299,96 @@ def test_the_api_can_rerun_the_rules_without_saving_anything(client, monkeypatch
 def test_the_run_endpoint_is_free_and_never_calls_the_ai(client, ai):
     llm = ai(FakeLLM())                    # any call would raise: no task has a reply
     assert client.post("/api/evals/run").status_code == 200 and llm.calls == []
+
+
+# --- the button: measuring the AI from the page ---------------------------------------------------------------
+
+def run_ai(client, **body):
+    return client.post("/api/evals/run-ai", json=body)
+
+
+def test_nothing_has_been_run_at_first(client):
+    assert client.get("/api/evals/ai-report").json() is None
+
+
+def test_the_button_needs_a_key(client):
+    r = run_ai(client)
+    assert r.status_code == 503 and r.json()["detail"]["code"] == "ai_unavailable"
+    assert client.get("/api/evals/ai-report").json() is None
+
+
+def test_by_default_it_measures_only_the_frozen_cases_with_one_call_each(client, ai):
+    llm = ai(FakeLLM(judge=oracle()))
+    r = run_ai(client)
+    assert r.status_code == 200
+    run = r.json()
+    rows = run["report"]["rows"]
+    assert run["scope"] == "frozen" and len(rows) == 30 and {x["split"] for x in rows} == {"frozen"}
+    assert len(llm.calls) == 30 and client.get("/api/ai/usage").json()["used"] == 30
+    model = run["model"]
+    assert run["report"]["ai"]["models"][model]["accuracy"] == 1.0 and run["report"]["splits"]["ai"]["frozen"]["n"] == 30
+    assert "faithfulness" not in run["report"]
+
+
+def test_the_run_is_saved_and_shown_again(client, ai):
+    ai(FakeLLM(judge=oracle()))
+    first = run_ai(client).json()
+    again = client.get("/api/evals/ai-report").json()
+    assert again["created_at"] == first["created_at"] and again["report"]["n_cases"] == 30 and again["scope"] == "frozen"
+
+
+def test_all_cases_can_be_measured_too(client, ai):
+    llm = ai(FakeLLM(judge=oracle()))
+    run = run_ai(client, scope="all").json()
+    assert run["scope"] == "all" and len(run["report"]["rows"]) == len(CASES) == len(llm.calls)
+
+
+def test_a_second_press_shows_the_saved_run_and_spends_nothing(client, ai):
+    llm = ai(FakeLLM(judge=oracle()))
+    run_ai(client)
+    again = run_ai(client)
+    assert again.status_code == 429 and again.json()["detail"]["code"] == "eval_cooldown"
+    assert "less than a minute ago" in again.json()["detail"]["message"] and "again in about 5 minutes" in again.json()["detail"]["message"] and len(llm.calls) == 30
+    assert client.get("/api/ai/usage").json()["used"] == 30
+
+
+def test_after_the_cooldown_it_can_run_again(client, ai, monkeypatch):
+    import app.api.evals as mod
+    monkeypatch.setattr(mod, "COOLDOWN_SECONDS", 0)
+    llm = ai(FakeLLM(judge=oracle()))
+    assert run_ai(client).status_code == 200 and run_ai(client).status_code == 200 and len(llm.calls) == 60
+
+
+def test_it_refuses_before_any_call_if_the_days_allowance_would_run_out(client, ai, monkeypatch):
+    monkeypatch.setenv("AI_DAILY_CALL_LIMIT", "20")
+    llm = ai(FakeLLM(judge=oracle()))
+    r = run_ai(client)
+    assert r.status_code == 429 and r.json()["detail"]["code"] == "ai_limit" and llm.calls == []
+    assert client.get("/api/evals/ai-report").json() is None
+
+
+def test_a_broken_key_stops_the_run_and_saves_nothing(client, ai):
+    from app.ai.errors import AIFailed
+    ai(FakeLLM(judge=AIFailed("The AI key was refused.")))
+    r = run_ai(client)
+    assert r.status_code == 502 and client.get("/api/evals/ai-report").json() is None
+
+
+def test_answers_the_safety_checks_refuse_are_counted_as_discarded(client, ai):
+    ai(FakeLLM(judge=oracle(garbage={"f-01", "f-02", "f-03"})))
+    run = run_ai(client).json()
+    m = run["report"]["ai"]["models"][run["model"]]
+    assert m["discarded"] == 3 and m["answered"] == 27
+
+
+@pytest.mark.parametrize("body", [{"scope": "everything"}, {"scope": "frozen", "extra": 1}, {"scope": 5}])
+def test_the_button_checks_what_it_is_asked(client, ai, body):
+    ai(FakeLLM(judge=oracle()))
+    assert client.post("/api/evals/run-ai", json=body).status_code == 422
+
+
+def test_running_the_ai_does_not_change_the_saved_rules_report(client, ai, monkeypatch, tmp_path):
+    monkeypatch.setattr(case_files, "REPORT_PATH", tmp_path / "report.json")
+    ai(FakeLLM(judge=oracle()))
+    run_ai(client)
+    assert client.get("/api/evals/report").json() is None

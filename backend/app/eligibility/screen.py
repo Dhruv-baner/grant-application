@@ -9,6 +9,7 @@ import re
 from functools import lru_cache
 
 from .config import ROUTINE, SignalConfig, default_config
+from .substance import specificity
 from .models import (CriterionResult, EligibilityRequest, EligibilityResult, Evidence, GateResult)
 
 FIELDS = ("problem", "uncertainty", "novelty", "approach")
@@ -16,6 +17,9 @@ COVERED_AT = 2.0          # criterion score needed to count as covered
 ROUTINE_STRONG_AT = 2.0   # routine score that counts as a strong routine signal
 MIN_WORDS = 20            # fewer words than this across all fields: not enough to judge
 OTHER_FIELD_FACTOR = 0.5  # words outside the criterion's own field count half
+MIN_SPECIFIC = 0.30       # share of project-specific words in the claims below which they read as hollow. On the development set the two
+                          # buzzword cases sit at 0.07 and 0.22 and every real description at 0.42 or more, so this is in the empty gap.
+MIN_CLAIM_WORDS = 8       # the check needs at least this many words to mean anything
 NEGATORS = {"not", "no", "never", "without", "kein", "keine", "keinen", "keinem", "nicht", "ohne", "nie"}
 CAVEAT = ("Keyword triage only. It cannot read meaning, so a routine project written with the right "
           "words can score well. Treat it as a checklist and read the evidence.")
@@ -118,11 +122,16 @@ def screen(req: EligibilityRequest, config: SignalConfig | None = None) -> Eligi
     total = len(criteria)
     words = sum(len(t.split()) for t in texts.values())
     strong_routine = routine_score >= ROUTINE_STRONG_AT
+    claims = " ".join(texts[f] for f in ("uncertainty", "novelty", "approach"))
+    share, counted = specificity(claims, config)
+    hollow = counted >= MIN_CLAIM_WORDS and share < MIN_SPECIFIC and covered >= 1
 
     if gate.germany == "fail":
         verdict, headline = "not_eligible", "Not registered in Germany, so not eligible for the Forschungszulage."
     elif words < MIN_WORDS:
         verdict, headline = "needs_info", "Not enough detail to judge. Answer the questions below."
+    elif hollow and not strong_routine:
+        verdict, headline = "needs_info", "The R&D words are there, but the text says little about the project itself. Ask what is actually being built and tested."
     elif strong_routine and covered < total:
         verdict, headline = "unlikely", "Strong routine-work signals and the R&D criteria are not shown."
     elif covered == total and not strong_routine:

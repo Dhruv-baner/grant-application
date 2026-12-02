@@ -17,7 +17,7 @@ from sqlalchemy.pool import StaticPool  # noqa: E402
 from app import storage  # noqa: E402,F401
 from app.ai.client import get_llm  # noqa: E402
 from app.research.agent import get_researcher  # noqa: E402
-from tests.ai_fakes import FakeLLM, critic_ok, j, judge_ok, translator, writer_ok  # noqa: E402
+from tests.ai_fakes import EMAIL, FakeLLM, critic_ok, extract_ok, j, judge_ok, translator, writer_ok  # noqa: E402
 from tests.research_fakes import FakeResearcher  # noqa: E402
 from app.api.calculate import get_current_year  # noqa: E402
 from app.db import Base, get_session  # noqa: E402
@@ -66,6 +66,21 @@ save("schemes_list", client.get("/api/schemes").json())
 save("schemes_match", client.get(f"/api/enquiries/{muster}/schemes").json())
 save("schemes_match_nl", client.get(f"/api/enquiries/{muster}/schemes", params={"netherlands": True}).json())
 app.dependency_overrides[get_researcher] = lambda: None
+# the AI measured on the frozen cases: an imperfect fake judge, with one costly mistake, so the page's wrong-answer styling is exercised
+from tests.test_evals import oracle  # noqa: E402
+app.dependency_overrides[get_llm] = lambda: FakeLLM(judge=oracle(wrong={"f-01": "borderline", "f-06": "likely_rd", "f-20": "unlikely"}))
+save("eval_ai_run", client.post("/api/evals/run-ai", json={"scope": "frozen"}).json())
+save("eval_cooldown_429", client.post("/api/evals/run-ai", json={"scope": "frozen"}).json())
+
+# a document read, and consultants' marks
+app.dependency_overrides[get_llm] = lambda: FakeLLM(extract=extract_ok(extra=[("employees", 58, "We have 85 employees")]))
+save("suggest_result", client.post("/api/intake/suggest", json={"text": EMAIL}).json())
+for ref, useful in (("0", True), ("1", False)):
+    client.put(f"/api/enquiries/{muster}/feedback", json={"version": 1, "target": "reviewer_point", "ref": ref, "useful": useful})
+client.put(f"/api/enquiries/{muster}/feedback", json={"version": 1, "target": "question", "ref": "0", "useful": True})
+save("feedback_summary", client.get("/api/feedback/summary").json())
+save("feedback_votes", client.get(f"/api/enquiries/{muster}/feedback").json())
+app.dependency_overrides[get_llm] = lambda: None
 save("queue", client.get("/api/enquiries").json())
 client.put(f"/api/enquiries/{muster}/draft", json={"sections": {"summary": {"text": "Edited by a consultant."}}})
 save("musterfeld", client.get(f"/api/enquiries/{muster}").json())
