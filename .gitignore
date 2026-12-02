@@ -1,0 +1,26 @@
+# Secrets: never commit these
+.env
+.env.*
+!.env.example
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local data
+backend/data/
+*.db
+*.sqlite3
+
+# Node / Next.js
+node_modules/
+.next/
+frontend/next-env.d.ts
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.tsbuildinfo
