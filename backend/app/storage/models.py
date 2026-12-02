@@ -55,3 +55,34 @@ class AuditEvent(Base):
     detail: Mapped[dict] = mapped_column(JSON, default=dict)
 
     enquiry: Mapped[Enquiry] = relationship(back_populates="events")
+
+
+class AiReview(Base):
+    """One AI check of one draft version. Append-only: a new check is a new row, and the latest is shown."""
+    __tablename__ = "ai_reviews"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ResearchRun(Base):
+    """One run of the research agent for one enquiry. Append-only. The consultant's choices are kept apart, in ResearchDecision."""
+    __tablename__ = "research_runs"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ResearchDecision(Base):
+    __tablename__ = "research_decisions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    run_id: Mapped[int] = mapped_column(ForeignKey("research_runs.id"), index=True)
+    finding_index: Mapped[int] = mapped_column(Integer)
+    decision: Mapped[str] = mapped_column(String(12))
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

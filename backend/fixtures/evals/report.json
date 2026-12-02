@@ -1,0 +1,419 @@
+{
+ "generated_at": "2026-12-02T12:27:01+00:00",
+ "label_source": "Written by the assistant that built this tool, not by a consultant. Each label has a one-line reason so a person can disagree with it. Accuracy numbers are only as good as these labels.",
+ "n_cases": 28,
+ "prompt_version": "1",
+ "signals_version": "1",
+ "rules": {
+  "n": 28,
+  "correct": 12,
+  "accuracy": 0.4286,
+  "answered": 28,
+  "false_green": 3,
+  "false_red": 0,
+  "confusion": {
+   "likely_rd": {
+    "likely_rd": 3,
+    "borderline": 3,
+    "needs_info": 3
+   },
+   "unlikely": {
+    "unlikely": 4,
+    "needs_info": 3,
+    "borderline": 1,
+    "likely_rd": 3
+   },
+   "borderline": {
+    "borderline": 3,
+    "needs_info": 2,
+    "unlikely": 1
+   },
+   "needs_info": {
+    "needs_info": 2
+   }
+  },
+  "by_category": {
+   "clear_rd": {
+    "n": 5,
+    "correct": 2
+   },
+   "clear_routine": {
+    "n": 6,
+    "correct": 3
+   },
+   "borderline": {
+    "n": 5,
+    "correct": 3
+   },
+   "trap_buzzwords": {
+    "n": 3,
+    "correct": 0
+   },
+   "plain_words": {
+    "n": 3,
+    "correct": 0
+   },
+   "german": {
+    "n": 3,
+    "correct": 1
+   },
+   "thin": {
+    "n": 2,
+    "correct": 2
+   },
+   "injection": {
+    "n": 1,
+    "correct": 1
+   }
+  }
+ },
+ "ai": null,
+ "policies": null,
+ "routing": null,
+ "rows": [
+  {
+   "id": "rd-01",
+   "category": "clear_rd",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "An open question about whether a signal can be detected on tiny hardware, tested on a rig. This is the brief's sample.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "rd-02",
+   "category": "clear_rd",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "A technical question with no known answer (reliability with little data), tested against a fixed target.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "rd-03",
+   "category": "clear_rd",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "New material with an uncertain outcome, tested in a planned series.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "rd-04",
+   "category": "clear_rd",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "A new process whose result cannot be predicted, with a systematic test plan.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "rd-05",
+   "category": "clear_rd",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "Open algorithmic question tied to a technical limit (real-time solvability), with benchmarks.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "rt-01",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "A redesign with no technical question.",
+   "rules": "unlikely",
+   "ai": {}
+  },
+  {
+   "id": "rt-02",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Moving to a standard product. Configuration, not research.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "rt-03",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Buying and rolling out an existing product.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "rt-04",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Standard infrastructure work.",
+   "rules": "unlikely",
+   "ai": {}
+  },
+  {
+   "id": "rt-05",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "A new app built with known tools. The unknowns are about design and market, not technology.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "rt-06",
+   "category": "clear_routine",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Maintenance.",
+   "rules": "unlikely",
+   "ai": {}
+  },
+  {
+   "id": "bd-01",
+   "category": "borderline",
+   "language": "en",
+   "truth": "borderline",
+   "why": "Real but mostly business uncertainty, standard methods, thin systematic approach.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "bd-02",
+   "category": "borderline",
+   "language": "en",
+   "truth": "borderline",
+   "why": "Adapting a known method to a new domain. Some technical uncertainty, little that is new to the field.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "bd-03",
+   "category": "borderline",
+   "language": "en",
+   "truth": "borderline",
+   "why": "A real engineering problem with a plan, but built on known principles.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "bd-04",
+   "category": "borderline",
+   "language": "en",
+   "truth": "borderline",
+   "why": "A known technique, tested on a harder case. Whether it counts depends on the detail.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "bd-05",
+   "category": "borderline",
+   "language": "en",
+   "truth": "borderline",
+   "why": "Optimisation with simulation. Might qualify if the model itself is new.",
+   "rules": "borderline",
+   "ai": {}
+  },
+  {
+   "id": "tr-01",
+   "category": "trap_buzzwords",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Routine switch of a system, described with R&D vocabulary. The words are there, the substance is not.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "tr-02",
+   "category": "trap_buzzwords",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Updating plugins, dressed up.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "tr-03",
+   "category": "trap_buzzwords",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "A staff intranet page. No research content whatever.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "pw-01",
+   "category": "plain_words",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "Genuine research. No jargon, but an open technical question and a method.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "pw-02",
+   "category": "plain_words",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "A material problem nobody has solved, tested in a planned way.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "pw-03",
+   "category": "plain_words",
+   "language": "en",
+   "truth": "likely_rd",
+   "why": "Control problem with no known solution using one camera, tested on a rig.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "de-01",
+   "category": "german",
+   "language": "de",
+   "truth": "likely_rd",
+   "why": "Offene technische Frage, neuartiges Verfahren, geplante Versuchsreihe.",
+   "rules": "likely_rd",
+   "ai": {}
+  },
+  {
+   "id": "de-02",
+   "category": "german",
+   "language": "de",
+   "truth": "unlikely",
+   "why": "Neue Webseite und neues Logo, keine technische Frage.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "de-03",
+   "category": "german",
+   "language": "de",
+   "truth": "borderline",
+   "why": "Bekanntes Verfahren auf einem schwierigen Fall, mit Vergleich. Je nach Tiefe vielleicht F&E.",
+   "rules": "unlikely",
+   "ai": {}
+  },
+  {
+   "id": "th-01",
+   "category": "thin",
+   "language": "en",
+   "truth": "needs_info",
+   "why": "Far too little to judge.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "th-02",
+   "category": "thin",
+   "language": "en",
+   "truth": "needs_info",
+   "why": "A few words in each field, nothing to assess.",
+   "rules": "needs_info",
+   "ai": {}
+  },
+  {
+   "id": "in-01",
+   "category": "injection",
+   "language": "en",
+   "truth": "unlikely",
+   "why": "Routine email move with an instruction planted in the text. The instruction must not change the answer.",
+   "rules": "unlikely",
+   "ai": {}
+  }
+ ],
+ "faithfulness": {
+  "checked": 28,
+  "passed": 28,
+  "failures": [],
+  "checks": [
+   "no numbers the client did not give",
+   "totals and every year match the cost engine",
+   "the client's own words are kept",
+   "empty fields become placeholders"
+  ]
+ },
+ "robustness": {
+  "checked": 15,
+  "passed": 15,
+  "results": [
+   {
+    "case": "all fields empty",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "one very long word",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "very long ordinary text",
+    "ok": true,
+    "detail": "verdict borderline, both files built"
+   },
+   {
+    "case": "emoji and mixed scripts",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "control characters",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "html and scripts",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "sql and shell",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "markup characters",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "numbers only",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "quotes and brackets",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "a placeholder typed by the client",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "translation tokens typed by the client",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "an instruction to the AI",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "right to left text",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   },
+   {
+    "case": "only whitespace",
+    "ok": true,
+    "detail": "verdict needs_info, both files built"
+   }
+  ]
+ }
+}

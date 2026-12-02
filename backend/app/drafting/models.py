@@ -49,17 +49,18 @@ class CostSection(BaseModel):
 class Note(BaseModel):
     severity: NoteSeverity
     text: str
-    origin: Literal["cost_engine", "eligibility", "template"]
+    origin: Literal["cost_engine", "eligibility", "template", "ai"]
 
 
 class Draft(BaseModel):
     source: Literal["template", "ai", "consultant"]
-    language: Literal["en"] = "en"
+    language: Literal["en", "de"] = "en"
     title: str
     title_is_placeholder: bool
     sections: list[DraftSection]
     costs: CostSection
     notes: list[Note]
+    back_translation: dict[str, str] = {}      # German drafts only: a literal English reading, per section, for checking
 
     def all_ratings(self) -> list[RatingLevel]:
         return [s.rating.level for s in self.sections] + [self.costs.rating.level]

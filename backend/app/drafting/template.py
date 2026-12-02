@@ -174,6 +174,17 @@ def build_draft(intake: Intake, calc: CalcResult, elig: EligibilityResult) -> Dr
                  sections=sections, costs=costs, notes=_notes(intake, calc, elig, open_placeholders + (0 if intake.project_title else 1)))
 
 
+def refresh_placeholder_note(draft: Draft) -> None:
+    """Keeps the 'placeholders left' note true after any change to the text."""
+    draft.notes = [n for n in draft.notes if "placeholder(s)" not in n.text]
+    left = sum(len(sec.placeholders) for sec in draft.sections) + (1 if draft.title_is_placeholder else 0)
+    if left:
+        draft.notes.append(Note(severity="check", origin="template",
+                                text=f"{left} placeholder(s) in [square brackets] must be completed before sending."))
+    order = {"warning": 0, "check": 1, "info": 2}
+    draft.notes.sort(key=lambda n: order[n.severity])
+
+
 class EditError(ValueError):
     pass
 
@@ -198,12 +209,5 @@ def apply_edit(draft: Draft, edit: DraftEdit) -> Draft:
             section.bullets = [b.strip() for b in change.bullets if b.strip()]
         section.placeholders = _find(section.text + "\n" + "\n".join(section.bullets))
         section.edited = True
-    # keep the "placeholders left" note honest after an edit
-    new.notes = [n for n in new.notes if "placeholder(s)" not in n.text]
-    left = sum(len(sec.placeholders) for sec in new.sections) + (1 if new.title_is_placeholder else 0)
-    if left:
-        new.notes.append(Note(severity="check", origin="template",
-                              text=f"{left} placeholder(s) in [square brackets] must be completed before sending."))
-    order = {"warning": 0, "check": 1, "info": 2}
-    new.notes.sort(key=lambda n: order[n.severity])
+    refresh_placeholder_note(new)
     return new

@@ -35,6 +35,7 @@ class EnquirySummary(BaseModel):
     verdict: str
     total_credit: str
     worst_rating: str
+    checked_by_ai: bool = False
 
 
 class EnquiryDetail(BaseModel):
@@ -64,12 +65,16 @@ class AuditOut(BaseModel):
     detail: dict
 
 
-def _summary(e: Enquiry) -> EnquirySummary:
+def _summary(e: Enquiry, session: Session) -> EnquirySummary:
     v = repo.latest(e)
+    review = repo.latest_ai_review(session, e.id, v.version)
+    final = review.payload["final"] if review else None
+    checked = bool(final and final["basis"] in ("confirmed", "ai_override"))
     return EnquirySummary(
         id=e.id, company_name=e.company_name, status=e.status, version=v.version, updated_at=iso(e.updated_at),
-        verdict=v.eligibility_result["verdict"], total_credit=v.cost_result["total_credit"],
-        worst_rating=Draft.model_validate(v.draft).worst_rating())
+        verdict=final["final"]["verdict"] if final else v.eligibility_result["verdict"],
+        total_credit=v.cost_result["total_credit"], worst_rating=Draft.model_validate(v.draft).worst_rating(),
+        checked_by_ai=checked)
 
 
 def _detail(e: Enquiry, v: Optional[DraftVersion] = None) -> EnquiryDetail:
@@ -118,7 +123,7 @@ def create_enquiry(body: CreateBody, session: Session = Depends(get_session), ye
 
 @router.get("/enquiries", response_model=list[EnquirySummary])
 def list_enquiries(session: Session = Depends(get_session)):
-    return [_summary(e) for e in repo.list_all(session)]
+    return [_summary(e, session) for e in repo.list_all(session)]
 
 
 @router.get("/enquiries/{enquiry_id}", response_model=EnquiryDetail)

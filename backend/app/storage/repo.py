@@ -9,7 +9,7 @@ from ..drafting.template import EditError, apply_edit, build_draft
 from ..eligibility import EligibilityResult, screen
 from ..engine import CalcResult, EngineInputError, calculate
 from ..intake import Intake
-from .models import AuditEvent, DraftVersion, Enquiry, utcnow
+from .models import AiReview, AuditEvent, DraftVersion, Enquiry, ResearchDecision, ResearchRun, utcnow
 
 STATUSES = ("new", "drafted", "reviewed", "sent")
 TRANSITIONS = {
@@ -150,3 +150,76 @@ def get_version(enquiry: Enquiry, number: int) -> DraftVersion:
         if v.version == number:
             return v
     raise NotFound(f"Enquiry {enquiry.id} has no version {number}.")
+
+
+def log_export(session: Session, enquiry: Enquiry, fmt: str, version: int, review_notes: bool) -> None:
+    _log(session, enquiry, "exported", format=fmt, version=version, review_notes=review_notes)
+    session.commit()
+
+
+def add_ai_version(session: Session, enquiry_id: int, draft: Draft, note: str, action: str, **detail) -> DraftVersion:
+    """A draft made by the AI becomes a new version. Earlier versions, and the consultant's edits in them, stay untouched."""
+    enquiry = get(session, enquiry_id)
+    if enquiry.status == "sent":
+        raise Conflict("This enquiry is marked as sent and is locked.")
+    current = latest(enquiry)
+    version = DraftVersion(
+        enquiry_id=enquiry.id, version=current.version + 1, source="ai", note=note,
+        draft=draft.model_dump(mode="json"), intake=current.intake,
+        cost_result=current.cost_result, eligibility_result=current.eligibility_result)
+    session.add(version)
+    enquiry.updated_at = utcnow()
+    _log(session, enquiry, action, version=version.version, **detail)
+    if enquiry.status == "reviewed":
+        enquiry.status = "drafted"
+        _log(session, enquiry, "status_changed", to="drafted", reason="AI draft created after review")
+    session.commit()
+    return version
+
+
+def save_ai_review(session: Session, enquiry: Enquiry, version: int, payload: dict, **detail) -> AiReview:
+    row = AiReview(enquiry_id=enquiry.id, version=version, payload=payload)
+    session.add(row)
+    _log(session, enquiry, "ai_check", version=version, **detail)
+    session.commit()
+    return row
+
+
+def latest_ai_review(session: Session, enquiry_id: int, version: int) -> Optional[AiReview]:
+    return session.scalars(select(AiReview).where(AiReview.enquiry_id == enquiry_id, AiReview.version == version)
+                           .order_by(AiReview.id.desc())).first()
+
+
+def save_research_run(session: Session, enquiry: Enquiry, payload: dict, action: str = "research_run") -> ResearchRun:
+    row = ResearchRun(enquiry_id=enquiry.id, payload=payload)
+    session.add(row)
+    session.flush()
+    _log(session, enquiry, action, run=row.id, findings=len(payload["findings"]), searches=payload["searches"],
+         cached=payload.get("cached", False))
+    session.commit()
+    return row
+
+
+def latest_research_run(session: Session, enquiry_id: int) -> Optional[ResearchRun]:
+    return session.scalars(select(ResearchRun).where(ResearchRun.enquiry_id == enquiry_id).order_by(ResearchRun.id.desc())).first()
+
+
+def get_research_run(session: Session, enquiry_id: int, run_id: int) -> ResearchRun:
+    row = session.get(ResearchRun, run_id)
+    if not row or row.enquiry_id != enquiry_id:
+        raise NotFound(f"Enquiry {enquiry_id} has no research run {run_id}.")
+    return row
+
+
+def research_decisions(session: Session, run_id: int) -> dict[int, str]:
+    """The latest choice per finding."""
+    rows = session.scalars(select(ResearchDecision).where(ResearchDecision.run_id == run_id).order_by(ResearchDecision.id))
+    return {r.finding_index: r.decision for r in rows}
+
+
+def set_research_decision(session: Session, enquiry: Enquiry, run: ResearchRun, index: int, decision: str) -> None:
+    if not 0 <= index < len(run.payload["findings"]):
+        raise BadInput(f"There is no finding number {index}.")
+    session.add(ResearchDecision(run_id=run.id, finding_index=index, decision=decision))
+    _log(session, enquiry, "research_decision", run=run.id, finding=index, decision=decision)
+    session.commit()
