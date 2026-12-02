@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { api, ApiError } from "@/lib/api";
 import type { AiReview } from "@/lib/types";
+import { useLoad } from "@/lib/hooks";
 import { useHealth } from "./Health";
 import { Block, BASIS_LABEL } from "./ReviewRail";
 
@@ -27,11 +28,12 @@ export function AiPanel({ enquiryId, version, latest, status, language, review, 
   const [busy, setBusy] = useState<Kind | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   const on = !!health?.ai_enabled;
+  const usage = useLoad((sig) => api.aiUsage(sig), [review?.created_at]);
   const canWrite = on && version === latest && status !== "sent";
 
   async function run(kind: Kind, fn: () => Promise<unknown>) {
     setBusy(kind); setError(null);
-    try { await fn(); onChanged(); } catch (e) { setError(e instanceof ApiError ? e : null); if (!(e instanceof ApiError)) throw e; } finally { setBusy(null); }
+    try { await fn(); onChanged(); } catch (e) { setError(e instanceof ApiError ? e : null); if (!(e instanceof ApiError)) throw e; } finally { setBusy(null); usage.reload(); }
   }
 
   return (
@@ -66,6 +68,9 @@ export function AiPanel({ enquiryId, version, latest, status, language, review, 
         {on && language === "de" && <p className="hint">This is the German version. To rewrite or translate again, open an English version.</p>}
       </div>
 
+      {on && usage.data && !usage.data.unlimited && (
+        <p className="text-xs text-muted">AI calls today: <span className="num">{usage.data.used} of {usage.data.limit}</span>. The count starts again at midnight UTC.</p>
+      )}
       {busy && <p className="text-sm text-muted" role="status">{WORKING[busy]}</p>}
       {error && (
         <div className="space-y-2 text-sm" role="alert">

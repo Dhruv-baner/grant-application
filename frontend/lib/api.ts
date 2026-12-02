@@ -1,6 +1,6 @@
 import { parseDetail, type ParsedError } from "./errors";
 import type {
-  AiReview, AuditEvent, CalcResult, Decision, EvalReport, ResearchRun, SchemeMatches, SchemesList, Draft, EligibilityResult, EnquiryDetail, EnquirySummary, Health, Intake, Status, VersionInfo,
+  AiReview, AiUsage, AuditEvent, CalcResult, Decision, EvalReport, ResearchRun, SchemeMatches, SchemesList, Draft, EligibilityResult, EnquiryDetail, EnquirySummary, Health, Intake, Status, VersionInfo,
 } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -73,6 +73,7 @@ export const api = {
   researchExamples: (signal?: AbortSignal) => request<string[]>("/api/research/examples", { signal }),
   saveExample: (id: number, name: string) => post<{ saved: string }>(`/api/enquiries/${id}/research/save-example`, { name }),
   replayExample: (id: number, name: string) => post<ResearchRun>(`/api/enquiries/${id}/research/replay`, { name }),
+  aiUsage: (signal?: AbortSignal) => request<AiUsage>("/api/ai/usage", { signal }),
   seed: () => post<{ created: string[]; skipped: string[] }>("/api/demo/seed", {}),
   calculate: (body: unknown, signal?: AbortSignal) => post<CalcResult>("/api/calculate", body, signal),
   eligibility: (body: unknown, signal?: AbortSignal) => post<EligibilityResult>("/api/eligibility", body, signal),

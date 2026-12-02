@@ -127,3 +127,5 @@ export interface SchemeMatches {
   matches: SchemeMatch[]; comparison: Comparison; netherlands: boolean | null; netherlands_from: "consultant" | "research" | "unknown";
   final_basis: "ai" | "rules";
 }
+
+export interface AiUsage { used: number; limit: number; unlimited: boolean }

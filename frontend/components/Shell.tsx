@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { DemoNotice } from "./DemoNotice";
 import { useHealth } from "./Health";
 
 const NAV = [
@@ -19,6 +20,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:bg-white focus:px-4 focus:py-2">Skip to content</a>
+      <DemoNotice />
       <header className="border-b border-line">
         <div className="mx-auto flex max-w-6xl flex-wrap items-baseline gap-x-10 gap-y-2 px-6 py-4">
           <Link href="/" className="text-base font-semibold">Grant application assistant</Link>
