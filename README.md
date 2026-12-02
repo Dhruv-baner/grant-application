@@ -1,6 +1,6 @@
 # Grant application assistant
 
-A tool that turns a client enquiry into a first draft of a BSFZ application for the German R&D tax credit (Forschungszulage).
+A tool that turns a client enquiry into a first draft of a BSFZ application for the German R&D tax credit (Forschungszulage). FastAPI, Next.js, GitHub and Vercel
 
 > Disclosure: <!-- TODO: one line here if you have built a very similar challenge before, as the brief asks -->
 
