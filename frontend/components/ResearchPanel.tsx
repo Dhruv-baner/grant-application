@@ -71,7 +71,7 @@ export function ResearchPanel({ enquiryId, onChanged }: { enquiryId: number; onC
       <h2 className="text-lg font-semibold">Company research</h2>
       <p className="max-w-prose text-sm text-muted">The AI searches the web for the company, up to 5 searches. Every finding links to the page it came from, and anything without a source is thrown away. These are suggestions: nothing changes until you accept a finding, and no figure is ever changed by research.</p>
 
-      {!on && <p className="text-sm text-muted">Off. No API key is set. Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart the backend. You can still replay a saved example below.</p>}
+      {!on && <p className="text-sm text-muted">Disabled. No API key is set. Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart the backend. You can still replay a saved example below.</p>}
       <div className="flex flex-wrap items-end gap-4">
         <div className="min-w-[260px] flex-1">
           <label htmlFor="website" className="label">Company website <span className="font-normal text-muted">(optional)</span></label>

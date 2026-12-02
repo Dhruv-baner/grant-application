@@ -1,11 +1,13 @@
 "use client";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useState } from "react";
 import { exportUrl } from "@/lib/api";
 import { auditLabel } from "@/lib/audit";
 import { splitAround, VERDICT_LABEL, when } from "@/lib/format";
 import type { AiReview, AuditEvent, Criterion, EligibilityResult, Evidence, Note, VersionInfo } from "@/lib/types";
 import { CriterionLine } from "./LivePanel";
 import { VerdictChip, Warning } from "./ui";
+import { UsefulMarks } from "./UsefulMarks";
 
 export function Block({ title, children, right }: { title: string; children: React.ReactNode; right?: React.ReactNode }) {
   return (
@@ -16,17 +18,7 @@ export function Block({ title, children, right }: { title: string; children: Rea
   );
 }
 
-export function NotesChecklist({ enquiryId, notes }: { enquiryId: number; notes: Note[] }) {
-  const key = `grant:checks:${enquiryId}`;
-  const [done, setDone] = useState<string[]>([]);
-  useEffect(() => {
-    try { setDone(JSON.parse(localStorage.getItem(key) ?? "[]")); } catch { setDone([]); }
-  }, [key]);
-  const toggle = (text: string) => {
-    const next = done.includes(text) ? done.filter((t) => t !== text) : [...done, text];
-    setDone(next);
-    try { localStorage.setItem(key, JSON.stringify(next)); } catch { /* ticks just will not persist */ }
-  };
+export function NotesChecklist({ notes, done, onToggle }: { notes: Note[]; done: string[]; onToggle: (text: string) => void }) {
   const warnings = notes.filter((n) => n.severity === "warning");
   const checks = notes.filter((n) => n.severity === "check");
   const info = notes.filter((n) => n.severity === "info");
@@ -39,7 +31,7 @@ export function NotesChecklist({ enquiryId, notes }: { enquiryId: number; notes:
         {checks.map((n, i) => (
           <li key={i} className="text-sm">
             <label className="flex cursor-pointer items-start gap-2">
-              <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-accent" checked={done.includes(n.text)} onChange={() => toggle(n.text)} />
+              <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-accent" checked={done.includes(n.text)} onChange={() => onToggle(n.text)} />
               <span className={done.includes(n.text) ? "text-muted line-through" : ""}>{n.text}</span>
             </label>
           </li>
@@ -115,11 +107,14 @@ export const BASIS_LABEL = {
 } as const;
 const BASIS_STYLE = { confirmed: "text-ink", ai_override: "text-caution", rules_only: "text-muted", gate: "text-bad" } as const;
 
-export function EligibilityPanel({ elig, review }: { elig: EligibilityResult; review?: AiReview | null }) {
+export function EligibilityPanel({ elig, review, votes, onVote }: {
+  elig: EligibilityResult; review?: AiReview | null; votes?: Record<string, boolean>; onVote?: (key: string, useful: boolean | null) => void;
+}) {
   const shown = review ? review.final.final : elig;
   return (
     <Block title="R&D check" right={<VerdictChip verdict={shown.verdict} />}>
       {review && <p className={`text-sm font-medium ${BASIS_STYLE[review.final.basis]}`}>{BASIS_LABEL[review.final.basis]}</p>}
+      {review && votes && onVote && <UsefulMarks markKey="verdict:final" votes={votes} onVote={onVote} question="Was this answer useful?" />}
       <p className="text-sm">{shown.headline}</p>
       {shown.gate.germany !== "pass" && <p className="text-sm font-medium text-caution">{shown.gate.message}</p>}
       {review && (
@@ -145,16 +140,17 @@ export function EligibilityPanel({ elig, review }: { elig: EligibilityResult; re
       {shown.negated.length > 0 && (
         <p className="text-xs text-muted">Ignored because the sentence says "not" or "no": {shown.negated.map((e) => `"${e.phrase}"`).join(", ")}.</p>
       )}
-      <p className="hint">{shown.source === "rules" ? "Rule-based triage. " : "AI assessment. "}{shown.caveat}</p>
+      <p className="hint">{shown.source === "rules" ? "Rule-based triage. " : ""}{shown.caveat}</p>
     </Block>
   );
 }
 
-export function HistoryPanel({ versions, audit, viewing, latest, onSelect }: {
-  versions: VersionInfo[]; audit: AuditEvent[]; viewing: number; latest: number; onSelect: (v: number | null) => void;
+export function HistoryPanel({ enquiryId, versions, audit, viewing, latest, onSelect }: {
+  enquiryId: number; versions: VersionInfo[]; audit: AuditEvent[]; viewing: number; latest: number; onSelect: (v: number | null) => void;
 }) {
+  const previous = versions.length > 1 ? versions[versions.length - 2].version : null;
   return (
-    <Block title="History">
+    <Block title="History" right={previous ? <Link className="link" href={`/enquiries/${enquiryId}/compare/${previous}/${latest}`}>Compare versions</Link> : undefined}>
       <ul className="space-y-2">
         {[...versions].reverse().map((v) => (
           <li key={v.version}>

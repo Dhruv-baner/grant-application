@@ -1,6 +1,6 @@
 import { parseDetail, type ParsedError } from "./errors";
 import type {
-  AiReview, AiUsage, AuditEvent, CalcResult, Decision, EvalReport, ResearchRun, SchemeMatches, SchemesList, Draft, EligibilityResult, EnquiryDetail, EnquirySummary, Health, Intake, Status, VersionInfo,
+  Answer, AiReview, AiUsage, AuditEvent, CalcResult, Decision, EvalReport, FeedbackSummary, SavedEvalRun, FeedbackTarget, ResearchRun, SchemeMatches, SchemesList, SuggestResult, Draft, EligibilityResult, EnquiryDetail, EnquirySummary, Health, Intake, Status, VersionInfo,
 } from "./types";
 
 export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
@@ -59,10 +59,12 @@ export const api = {
     request<AiReview | null>(`/api/enquiries/${id}/ai/review${version ? `?version=${version}` : ""}`, { signal }),
   aiCheck: (id: number, version?: number) =>
     post<AiReview>(`/api/enquiries/${id}/ai/check${version ? `?version=${version}` : ""}`, {}),
-  aiRewrite: (id: number) => post<EnquiryDetail>(`/api/enquiries/${id}/ai/rewrite`, {}),
+  aiRewrite: (id: number, answers: Answer[] = []) => post<EnquiryDetail>(`/api/enquiries/${id}/ai/rewrite`, { answers }),
   aiTranslate: (id: number) => post<EnquiryDetail>(`/api/enquiries/${id}/ai/translate`, {}),
   evalsReport: (signal?: AbortSignal) => request<EvalReport | null>("/api/evals/report", { signal }),
   evalsRun: () => post<EvalReport>("/api/evals/run", {}),
+  aiEvalReport: (signal?: AbortSignal) => request<SavedEvalRun | null>("/api/evals/ai-report", { signal }),
+  runAiEval: (scope: "frozen" | "all" = "frozen") => post<SavedEvalRun>("/api/evals/run-ai", { scope }),
   schemes: (signal?: AbortSignal) => request<SchemesList>("/api/schemes", { signal }),
   matchSchemes: (id: number, netherlands: boolean | null, signal?: AbortSignal) =>
     request<SchemeMatches>(`/api/enquiries/${id}/schemes${netherlands === null ? "" : `?netherlands=${netherlands}`}`, { signal }),
@@ -74,6 +76,15 @@ export const api = {
   saveExample: (id: number, name: string) => post<{ saved: string }>(`/api/enquiries/${id}/research/save-example`, { name }),
   replayExample: (id: number, name: string) => post<ResearchRun>(`/api/enquiries/${id}/research/replay`, { name }),
   aiUsage: (signal?: AbortSignal) => request<AiUsage>("/api/ai/usage", { signal }),
+  feedback: (id: number, version?: number, signal?: AbortSignal) =>
+    request<{ votes: Record<string, boolean> }>(`/api/enquiries/${id}/feedback${version ? `?version=${version}` : ""}`, { signal }),
+  vote: (id: number, version: number, target: FeedbackTarget, ref: string, useful: boolean | null) =>
+    put<{ votes: Record<string, boolean> }>(`/api/enquiries/${id}/feedback`, { version, target, ref, useful }),
+  feedbackSummary: (signal?: AbortSignal) => request<FeedbackSummary>("/api/feedback/summary", { signal }),
+  suggestFromText: (text: string) => post<SuggestResult>("/api/intake/suggest", { text }),
+  suggestFromFile: (file: File) =>
+    request<SuggestResult>(`/api/intake/suggest-file?filename=${encodeURIComponent(file.name)}`,
+      { method: "POST", body: file, headers: { "Content-Type": "application/octet-stream" } }),
   seed: () => post<{ created: string[]; skipped: string[] }>("/api/demo/seed", {}),
   calculate: (body: unknown, signal?: AbortSignal) => post<CalcResult>("/api/calculate", body, signal),
   eligibility: (body: unknown, signal?: AbortSignal) => post<EligibilityResult>("/api/eligibility", body, signal),

@@ -5,9 +5,9 @@
 html { background: #FFFFFF; color: #1B1F24; }
 body { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 20px; }
 .num { font-variant-numeric: tabular-nums; }
-::selection { background: #FBF0CF; }
-:focus-visible { outline: 2px solid #1F3FBF; outline-offset: 2px; }
-mark { background: #FBF0CF; color: #1B1F24; }
+::selection { background: #FFE27A; }
+:focus-visible { outline: 2px solid #1F3FE0; outline-offset: 2px; }
+mark { background: #FFE27A; color: #1B1F24; padding: 0 1px; }
 
 @layer components {
   .btn { @apply inline-flex items-center justify-center rounded-sm bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40; }
@@ -20,6 +20,7 @@ mark { background: #FBF0CF; color: #1B1F24; }
   .err { @apply mt-1 text-xs font-medium text-bad; }
   .rule { @apply border-t border-line; }
   .h-section { @apply text-base font-semibold; }
+  .serif { @apply font-serif; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

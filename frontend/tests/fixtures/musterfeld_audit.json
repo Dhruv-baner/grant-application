@@ -1,6 +1,6 @@
 [
   {
-    "at": "2026-12-02T12:24:03.657589+00:00",
+    "at": "2026-12-02T17:43:23.453456+00:00",
     "actor": "local user (no login yet)",
     "action": "created",
     "detail": {
@@ -8,7 +8,7 @@
     }
   },
   {
-    "at": "2026-12-02T12:24:03.663245+00:00",
+    "at": "2026-12-02T17:43:23.457531+00:00",
     "actor": "local user (no login yet)",
     "action": "draft_generated",
     "detail": {
@@ -17,7 +17,7 @@
     }
   },
   {
-    "at": "2026-12-02T12:24:03.737554+00:00",
+    "at": "2026-12-02T17:43:23.489449+00:00",
     "actor": "local user (no login yet)",
     "action": "ai_check",
     "detail": {
@@ -31,7 +31,7 @@
     }
   },
   {
-    "at": "2026-12-02T12:24:03.768656+00:00",
+    "at": "2026-12-02T17:43:23.514087+00:00",
     "actor": "local user (no login yet)",
     "action": "research_run",
     "detail": {
@@ -42,7 +42,7 @@
     }
   },
   {
-    "at": "2026-12-02T12:24:03.784521+00:00",
+    "at": "2026-12-02T17:43:23.520478+00:00",
     "actor": "local user (no login yet)",
     "action": "research_decision",
     "detail": {
@@ -52,7 +52,7 @@
     }
   },
   {
-    "at": "2026-12-02T12:24:03.869734+00:00",
+    "at": "2026-12-02T17:43:23.713308+00:00",
     "actor": "local user (no login yet)",
     "action": "draft_edited",
     "detail": {

@@ -1,0 +1,74 @@
+{
+  "suggestions": [
+    {
+      "field": "company_name",
+      "label": "Company name",
+      "value": "Musterfeld Sensorik GmbH",
+      "quote": "we are Musterfeld Sensorik GmbH in Augsburg"
+    },
+    {
+      "field": "employees",
+      "label": "Employees",
+      "value": "85",
+      "quote": "We have 85 employees"
+    },
+    {
+      "field": "annual_revenue",
+      "label": "Annual revenue (EUR)",
+      "value": "14000000",
+      "quote": "revenue of about EUR 14 million"
+    },
+    {
+      "field": "registered_in_germany",
+      "label": "Registered in Germany",
+      "value": "yes",
+      "quote": "Musterfeld Sensorik GmbH in Augsburg"
+    },
+    {
+      "field": "problem",
+      "label": "The problem",
+      "value": "We want a sensor that warns of bearing damage in a pump weeks before it fails.",
+      "quote": "We want a sensor that warns of bearing damage in a pump weeks before it fails."
+    },
+    {
+      "field": "uncertainty",
+      "label": "What is technically uncertain",
+      "value": "Nobody knows yet whether the early signal can be told apart from normal pump noise with so little computing power on the chip.",
+      "quote": "Nobody knows yet whether the early signal can be told apart from normal pump noise"
+    },
+    {
+      "field": "project_start_year",
+      "label": "Project started",
+      "value": "2025",
+      "quote": "The project started in 2025"
+    },
+    {
+      "field": "time_share_percent",
+      "label": "Share of their time (%)",
+      "value": "60",
+      "quote": "about 60% of their time"
+    },
+    {
+      "field": "year.2026.personnel",
+      "label": "Personnel costs 2026",
+      "value": "280000",
+      "quote": "personnel costs of EUR 280,000"
+    },
+    {
+      "field": "year.2026.contractors",
+      "label": "Contractor costs 2026",
+      "value": "50000",
+      "quote": "EUR 50,000 for a university lab"
+    },
+    {
+      "field": "year.2026.depreciation",
+      "label": "Depreciation 2026",
+      "value": "20000",
+      "quote": "EUR 20,000 depreciation on the test rig"
+    }
+  ],
+  "dropped": 1,
+  "truncated": false,
+  "kind": "pasted text",
+  "chars": 658
+}

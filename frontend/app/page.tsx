@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Pipeline } from "@/components/Pipeline";
 import { QueueList } from "@/components/QueueList";
 import { ErrorBox, PageTitle, Skeleton } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -38,7 +39,7 @@ export default function QueuePage() {
     <div className="space-y-10">
       <div className="space-y-2">
         <PageTitle title="Enquiries"><Link href="/new" className="btn">New enquiry</Link></PageTitle>
-        <p className="max-w-prose text-muted">Every client enquiry with its latest draft. Open one to review, edit and sign off.</p>
+        <p className="max-w-prose text-muted">Every client enquiry and where its draft stands. Open one to read the draft, see the reasoning in the margin, and sign it off.</p>
       </div>
 
       {loading && !data && <Skeleton />}
@@ -51,8 +52,8 @@ export default function QueuePage() {
 
       {data && data.length === 0 && (
         <div className="space-y-4 border-t border-line pt-6">
-          <h2 className="text-lg font-semibold">No enquiries yet</h2>
-          <p className="max-w-prose text-muted">Create the first one from a client enquiry, or load four sample enquiries (invented companies) to see how the queue works.</p>
+          <h2 className="font-serif text-lg font-semibold">Nothing here yet</h2>
+          <p className="max-w-prose text-muted">Start with a client enquiry, or load the samples. They are four invented companies, so you can see how it all works before you use real ones.</p>
           <div className="flex flex-wrap gap-4">
             <Link href="/new" className="btn">New enquiry</Link>
             <button className="btn-quiet" onClick={loadSamples} disabled={seeding}>{seeding ? "Loading…" : "Load sample enquiries"}</button>
@@ -60,6 +61,8 @@ export default function QueuePage() {
           {seedError && <p className="err" role="alert">{seedError}</p>}
         </div>
       )}
+
+      {data && data.length > 0 && <Pipeline rows={data} />}
 
       {data && data.length > 0 && (
         <div className="space-y-4">
@@ -77,7 +80,7 @@ export default function QueuePage() {
           </div>
           {rows.length > 0
             ? <QueueList rows={rows} />
-            : <p className="border-t border-ink py-10 text-muted">No enquiries match. Clear the search or choose another status.</p>}
+            : <p className="border-t border-ink py-10 text-muted">Nothing matches that. Clear the search, or try another status.</p>}
         </div>
       )}
     </div>

@@ -4,6 +4,8 @@ import { ApiError } from "@/lib/api";
 import { toIntake, MAX_YEARS, emptyYear, type FormErrors, type FormState } from "@/lib/form";
 import { SAMPLES } from "@/lib/samples";
 import type { EligibilityResult, Intake } from "@/lib/types";
+import { applySuggestion } from "@/lib/suggest";
+import { DocumentIntake } from "./DocumentIntake";
 import { LivePanel } from "./LivePanel";
 import { ErrorBox, Warning } from "./ui";
 
@@ -12,6 +14,7 @@ interface Props {
   currentYear: number;
   submitLabel: string;
   showSamples?: boolean;
+  readDocuments?: boolean;
   onSubmit: (intake: Intake, confirm: boolean) => Promise<void>;
   onCancel?: () => void;
 }
@@ -44,7 +47,7 @@ function Field({ name, label, hint, error, optional, children }: {
   );
 }
 
-export function IntakeForm({ initial, currentYear, submitLabel, showSamples, onSubmit, onCancel }: Props) {
+export function IntakeForm({ initial, currentYear, submitLabel, showSamples, readDocuments, onSubmit, onCancel }: Props) {
   const [form, setForm] = useState<FormState>(initial);
   const [errors, setErrors] = useState<FormErrors>({});
   const [serverMessages, setServerMessages] = useState<string[]>([]);
@@ -118,6 +121,8 @@ export function IntakeForm({ initial, currentYear, submitLabel, showSamples, onS
             </ErrorBox>
           </div>
         )}
+
+        {readDocuments && <DocumentIntake form={form} onApply={(sug) => { setForm((f) => applySuggestion(f, sug)); setConfirmation(null); }} />}
 
         <Section title="Company" help="Who the client is. Employees and revenue decide the credit rate: 35% for an SME, 25% otherwise.">
           <Field name="company_name" label="Company name" error={errors.company_name}>

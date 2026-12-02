@@ -1,0 +1,13 @@
+{
+  "targets": {
+    "reviewer_point": {
+      "useful": 1,
+      "not_useful": 1
+    },
+    "question": {
+      "useful": 1,
+      "not_useful": 0
+    }
+  },
+  "total": 3
+}

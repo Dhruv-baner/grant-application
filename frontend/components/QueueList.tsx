@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { eur0, when } from "@/lib/format";
+import { leftToDo } from "@/lib/ready";
 import type { EnquirySummary } from "@/lib/types";
 import { RatingBadge, StatusChip, VerdictChip } from "./ui";
 
@@ -21,6 +22,7 @@ export function QueueList({ rows }: { rows: EnquirySummary[] }) {
           <div role="cell">
             <Link href={`/enquiries/${r.id}`} className="text-base font-medium text-accent underline-offset-4 hover:underline">{r.company_name}</Link>
             <p className="text-xs text-muted">Enquiry {r.id}, version {r.version}</p>
+            <p className="text-xs text-muted">{leftToDo(r)}</p>
           </div>
           <div role="cell"><StatusChip status={r.status} /></div>
           <div role="cell">

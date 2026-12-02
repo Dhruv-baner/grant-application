@@ -31,7 +31,7 @@ describe("shape", () => {
     expect(offenders(SRC, /\brounded(?!-sm\b)(-[a-z0-9]+)?\b/)).toEqual([]);
     expect(config.theme?.borderRadius).toEqual({ none: "0", DEFAULT: "0", sm: "2px" });
   });
-  it("has no side borders drawn as accents", () => expect(offenders(CODE, /\bborder-[lrxy]\b|\bborder-[lr]-/)).toEqual([]));
+  it("has no side borders drawn as accents", () => expect(offenders(CODE, /\bborder-[lrx]\b|\bborder-[lr]-/)).toEqual([]));
   it("has no tinted backgrounds, so no coloured banners", () => {
     const allowed = /\bbg-(white|accent|transparent)\b/;
     const bad = CODE.filter((p) => (text(p).match(/\bbg-[a-z\-\[\]#0-9\/]+/g) ?? []).some((c) => !allowed.test(c)));
@@ -57,14 +57,35 @@ describe("colour", () => {
 });
 
 describe("type", () => {
-  it("has five sizes and three weights", () => {
-    expect(Object.keys(config.theme!.fontSize as object)).toEqual(["xs", "sm", "base", "lg", "xl"]);
+  it("has six sizes, the largest only for the credit figure, and three weights", () => {
+    expect(Object.keys(config.theme!.fontSize as object)).toEqual(["xs", "sm", "base", "lg", "xl", "hero"]);
     expect(Object.keys(config.theme!.fontWeight as object)).toEqual(["normal", "medium", "semibold"]);
     expect(offenders(CODE, /\btext-(2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl)\b|\btext-\[|\bfont-(bold|light|thin|extrabold|black|extralight)\b/)).toEqual([]);
+    const withHero = CODE.filter((p) => /\btext-hero\b/.test(text(p))).map(rel).sort();
+    expect(withHero).toEqual(["components/CreditHero.tsx", "components/Pipeline.tsx"]);
   });
-  it("uses one typeface family", () => {
-    expect(text(path.join(ROOT, "app/layout.tsx")).match(/@fontsource[^"]*/g)).toEqual(["@fontsource/ibm-plex-sans/400.css", "@fontsource/ibm-plex-sans/500.css", "@fontsource/ibm-plex-sans/600.css"]);
-    expect(offenders(CODE, /\bfont-serif\b|\bfont-mono\b|font-family/)).toEqual([]);
+  it("uses two families: a serif for headings, the draft and the big figure, and a sans for everything you click", () => {
+    expect(text(path.join(ROOT, "app/layout.tsx")).match(/@fontsource[^"]*/g)).toEqual([
+      "@fontsource/ibm-plex-sans/400.css", "@fontsource/ibm-plex-sans/500.css", "@fontsource/ibm-plex-sans/600.css",
+      "@fontsource/newsreader/400.css", "@fontsource/newsreader/500.css", "@fontsource/newsreader/600.css"]);
+    expect(Object.keys((config.theme!.extend as { fontFamily: object }).fontFamily)).toEqual(["sans", "serif"]);
+    expect(offenders(CODE, /\bfont-mono\b|font-family/)).toEqual([]);
+  });
+  it("keeps the serif off controls, labels and tables", () => {
+    const serifOnControls = CODE.filter((p) => /<(button|input|select|textarea|th)\b[^>]*font-serif/.test(text(p))).map(rel);
+    expect(serifOnControls).toEqual([]);
+  });
+});
+
+describe("the accent is for money and links", () => {
+  it("appears as text colour only in files that show an amount or a link", () => {
+    const allowed = ["components/CreditHero.tsx", "components/Pipeline.tsx", "components/WhatIf.tsx", "components/QueueList.tsx",
+                     "components/ResearchPanel.tsx", "components/SchemesPanel.tsx"];
+    const using = CODE.filter((p) => /\btext-accent\b/.test(text(p))).map(rel);
+    expect(using.filter((f) => !allowed.includes(f))).toEqual([]);
+  });
+  it("is never the colour of a status word", () => {
+    expect(offenders(CODE, /(RATING|VERDICT|STATUS|BASIS)[A-Z_]*\s*[:=][^;]*text-accent/)).toEqual([]);
   });
 });
 

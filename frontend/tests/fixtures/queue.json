@@ -4,43 +4,55 @@
     "company_name": "Beispiel Werbetechnik GmbH",
     "status": "drafted",
     "version": 1,
-    "updated_at": "2026-12-02T12:24:03.674174+00:00",
+    "updated_at": "2026-12-02T17:43:23.469283+00:00",
     "verdict": "unlikely",
     "total_credit": "6825.00",
     "worst_rating": "weak",
-    "checked_by_ai": false
+    "checked_by_ai": false,
+    "placeholders": 1,
+    "warnings": 1,
+    "checks": 9
   },
   {
     "id": 3,
     "company_name": "Teilehandel Nord GmbH",
     "status": "drafted",
     "version": 1,
-    "updated_at": "2026-12-02T12:24:03.670550+00:00",
+    "updated_at": "2026-12-02T17:43:23.465180+00:00",
     "verdict": "borderline",
     "total_credit": "31500.00",
     "worst_rating": "needs_review",
-    "checked_by_ai": false
+    "checked_by_ai": false,
+    "placeholders": 1,
+    "warnings": 0,
+    "checks": 7
   },
   {
     "id": 2,
     "company_name": "Rheinland Recycling GmbH",
     "status": "drafted",
     "version": 1,
-    "updated_at": "2026-12-02T12:24:03.666508+00:00",
+    "updated_at": "2026-12-02T17:43:23.461593+00:00",
     "verdict": "likely_rd",
     "total_credit": "160475.00",
     "worst_rating": "needs_review",
-    "checked_by_ai": false
+    "checked_by_ai": false,
+    "placeholders": 1,
+    "warnings": 0,
+    "checks": 6
   },
   {
     "id": 1,
     "company_name": "Musterfeld Sensorik GmbH",
     "status": "drafted",
     "version": 1,
-    "updated_at": "2026-12-02T12:24:03.662483+00:00",
+    "updated_at": "2026-12-02T17:43:23.456798+00:00",
     "verdict": "likely_rd",
     "total_credit": "117250.00",
     "worst_rating": "strong",
-    "checked_by_ai": true
+    "checked_by_ai": true,
+    "placeholders": 1,
+    "warnings": 0,
+    "checks": 5
   }
 ]

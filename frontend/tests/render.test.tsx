@@ -53,7 +53,7 @@ describe("review document: the sample", () => {
     expect(out).toContain("Credit at 35%");
   });
   it("highlights the open placeholder", () => {
-    expect(out).toMatch(/<mark>\[Consultant to confirm: contractor name/);
+    expect(out).toMatch(/<span class="[^"]*text-caution[^"]*">\[Consultant to confirm: contractor name/);
   });
   it("marks the edited section and offers edit buttons", () => {
     expect(out).toContain("edited by consultant");
@@ -81,7 +81,7 @@ describe("review document: routine work and multi-year", () => {
 
 describe("review rail", () => {
   it("shows the warning, the checks and the progress for the routine case", () => {
-    const out = html(<NotesChecklist enquiryId={website.id} notes={website.draft.notes} />);
+    const out = html(<NotesChecklist notes={website.draft.notes} done={[]} onToggle={noop} />);
     expect(out).toContain('role="note"');
     expect(out).toContain("0 of");
     expect(out).toContain('type="checkbox"');
@@ -106,7 +106,7 @@ describe("review rail", () => {
     expect(out).toContain("Ignored because the sentence says");
   });
   it("lists versions newest first and the audit trail", () => {
-    const out = html(<HistoryPanel versions={load("musterfeld_versions")} audit={load("musterfeld_audit")} viewing={2} latest={2} onSelect={() => {}} />);
+    const out = html(<HistoryPanel enquiryId={1} versions={load("musterfeld_versions")} audit={load("musterfeld_audit")} viewing={2} latest={2} onSelect={() => {}} />);
     expect(out.indexOf("Version 2")).toBeLessThan(out.indexOf("Version 1"));
     expect(out).toContain("Draft edited (version 2)");
     expect(out).toContain("Audit trail (");
@@ -114,10 +114,10 @@ describe("review rail", () => {
 });
 
 describe("AI panel", () => {
-  const props = { enquiryId: 1, version: 1, latest: 1, status: "drafted", language: "en" as const, review: null, onChanged: () => {} };
+  const props = { enquiryId: 1, version: 1, latest: 1, status: "drafted", language: "en" as const, review: null, votes: {}, onVote: () => {}, onChanged: () => {} };
   it("says AI is off, names the setting, and disables every button, when there is no key", () => {
     const out = html(withAi(false, <AiPanel {...props} />));
-    expect(out).toContain("Off. No API key is set");
+    expect(out).toContain("Disabled. No API key is set");
     expect(out).toContain("ANTHROPIC_API_KEY");
     expect((out.match(/disabled=""/g) ?? []).length).toBe(3);
   });
@@ -147,7 +147,7 @@ describe("AI panel", () => {
     expect(out).toContain("Questions to ask the client");
     expect(out).toContain("What detection accuracy would count as success?");
     expect(out).toContain("Sceptical reviewer");
-    expect(out).toContain("2 points, shown under the sections they refer to");
+    expect(out).toContain("2 points, shown in the margin beside the passages they refer to");
     expect(out).toContain("the AI took too long to answer");
     expect(out).toContain("Check again with AI");
   });
@@ -219,7 +219,7 @@ describe("reviewer notes and the German version", () => {
       { version: 2, source: "ai", note: "AI rewrite of version 1", created_at: "2026-12-02T10:05:00Z" },
       { version: 3, source: "ai", note: "German translation of version 2", created_at: "2026-12-02T10:10:00Z" },
     ];
-    const out = html(<HistoryPanel versions={versions} audit={[]} viewing={3} latest={3} onSelect={() => {}} />);
+    const out = html(<HistoryPanel enquiryId={1} versions={versions} audit={[]} viewing={3} latest={3} onSelect={() => {}} />);
     expect(out).toContain("AI rewrite of version 1");
     expect(out).toContain("German translation of version 2");
   });

@@ -1,8 +1,8 @@
 {
   "id": 1,
   "status": "drafted",
-  "created_at": "2026-12-02T12:24:03.656098+00:00",
-  "updated_at": "2026-12-02T12:24:03.868168+00:00",
+  "created_at": "2026-12-02T17:43:23.451982+00:00",
+  "updated_at": "2026-12-02T17:43:23.712540+00:00",
   "version": 2,
   "source": "consultant",
   "intake": {
@@ -61,7 +61,7 @@
       {
         "id": "activities",
         "heading": "Qualifying R&D activities",
-        "text": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "text": "Work planned or under way, in the client's words.",
         "bullets": [
           "Three signal-processing methods are being tested on a test rig.",
           "A university lab runs part of the signal-processing research.",
@@ -276,6 +276,6 @@
     "negated": [],
     "requires_confirmation": false,
     "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
-    "config_version": "1"
+    "config_version": "2"
   }
 }

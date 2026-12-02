@@ -1,8 +1,8 @@
 {
   "id": 4,
   "status": "drafted",
-  "created_at": "2026-12-02T12:24:03.672377+00:00",
-  "updated_at": "2026-12-02T12:24:03.674174+00:00",
+  "created_at": "2026-12-02T17:43:23.467423+00:00",
+  "updated_at": "2026-12-02T17:43:23.469283+00:00",
   "version": 1,
   "source": "template",
   "intake": {
@@ -61,7 +61,7 @@
       {
         "id": "activities",
         "heading": "Qualifying R&D activities",
-        "text": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "text": "Work planned or under way, in the client's words.",
         "bullets": [
           "We hire an agency, use a standard WordPress template and migrate our existing content.",
           "Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
@@ -103,7 +103,7 @@
     "notes": [
       {
         "severity": "warning",
-        "text": "Strong routine-work signals and the R&D criteria are not shown. Routine-work wording found: 'redesign' (problem); 'migrat' (approach); 'We know how' (uncertainty); 'website' (problem). Normal product development does not qualify.",
+        "text": "Strong routine-work signals and the R&D criteria are not shown. Routine-work wording found: 'redesign' (problem); 'migrat' (approach); 'We know how' (uncertainty); 'website' (problem); 'standard' (approach). Normal product development does not qualify.",
         "origin": "eligibility"
       },
       {
@@ -284,9 +284,16 @@
         "phrase": "website",
         "sentence": "Our website looks outdated and loads slowly.",
         "negated": false
+      },
+      {
+        "signal_id": "ro_standard_word",
+        "field": "approach",
+        "phrase": "standard",
+        "sentence": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+        "negated": false
       }
     ],
-    "routine_score": 7.0,
+    "routine_score": 8.0,
     "negated": [
       {
         "signal_id": "un_risk",
@@ -298,6 +305,6 @@
     ],
     "requires_confirmation": true,
     "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
-    "config_version": "1"
+    "config_version": "2"
   }
 }

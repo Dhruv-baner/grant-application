@@ -66,6 +66,7 @@ export interface Draft {
 export interface EnquirySummary {
   id: number; company_name: string; status: Status; version: number; updated_at: string;
   verdict: Verdict; total_credit: Money; worst_rating: RatingLevel; checked_by_ai: boolean;
+  placeholders: number; warnings: number; checks: number;
 }
 export interface EnquiryDetail {
   id: number; status: Status; created_at: string; updated_at: string; version: number; source: string;
@@ -87,22 +88,31 @@ export interface AiReview {
   questions: string[]; critic: { overall: string; points: CriticPoint[] } | null; errors: string[];
 }
 
+export interface EvalBuckets { right: number; needs_info: number; off: number; costly_green: number; costly_red: number; no_answer: number }
+export type EvalSplit = "dev" | "test" | "frozen";
 export interface EvalSummary {
   n: number; correct: number; accuracy: number; answered: number; false_green: number; false_red: number;
+  buckets: EvalBuckets; committed: number; committed_correct: number;
   confusion: Record<string, Record<string, number>>; by_category: Record<string, { n: number; correct: number }>;
   discarded?: number; errors?: { case: string; reason: string }[];
 }
-export interface EvalRow { id: string; category: string; language: string; truth: Verdict; why: string; rules: Verdict; ai: Record<string, Verdict | null> }
+export interface EvalRow {
+  id: string; category: string; language: string; split: EvalSplit; truth: Verdict; why: string; rules: Verdict; ai: Record<string, Verdict | null>;
+  request: { problem: string; uncertainty: string; novelty: string; approach: string };
+}
 export interface PolicyResult { accuracy: number; correct: number; n: number; false_green: number; false_red: number }
 export interface EvalReport {
   generated_at: string; label_source: string; n_cases: number; prompt_version: string; signals_version: string;
   rules: EvalSummary; ai: null | { models: Record<string, EvalSummary>; primary: string };
   policies: null | Record<string, Record<string, PolicyResult>>; policy_choice?: string;
   routing: null | { model: string; accuracy: number; best_accuracy: number; tolerance: number };
-  faithfulness: { checked: number; passed: number; failures: { case: string; problem: string }[]; checks: string[] };
-  robustness: { checked: number; passed: number; results: { case: string; ok: boolean; detail: string }[] };
+  splits: { rules: Record<EvalSplit, EvalSummary>; ai?: Record<EvalSplit, EvalSummary>; final?: Record<EvalSplit, EvalSummary> | null };
+  faithfulness?: { checked: number; passed: number; failures: { case: string; problem: string }[]; checks: string[] };
+  robustness?: { checked: number; passed: number; results: { case: string; ok: boolean; detail: string }[] };
+  scope?: "frozen" | "all";
   rows: EvalRow[];
 }
+export interface SavedEvalRun { scope: "frozen" | "all"; model: string; created_at: string; report: EvalReport }
 
 export type FindingTag = "GERMANY" | "NETHERLANDS" | "EMPLOYEES" | "GROUP" | "RD" | "NONE" | "OTHER";
 export type Decision = "accepted" | "rejected" | "undecided";
@@ -129,3 +139,9 @@ export interface SchemeMatches {
 }
 
 export interface AiUsage { used: number; limit: number; unlimited: boolean }
+
+export interface Suggestion { field: string; label: string; value: string; quote: string }
+export interface SuggestResult { suggestions: Suggestion[]; dropped: number; truncated: boolean; kind: string; chars: number }
+export interface Answer { question: string; answer: string }
+export type FeedbackTarget = "question" | "reviewer_point" | "verdict" | "rewrite" | "translation";
+export interface FeedbackSummary { targets: Record<string, { useful: number; not_useful: number }>; total: number }

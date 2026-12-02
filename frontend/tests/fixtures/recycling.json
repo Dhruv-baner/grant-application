@@ -1,8 +1,8 @@
 {
   "id": 2,
   "status": "drafted",
-  "created_at": "2026-12-02T12:24:03.665181+00:00",
-  "updated_at": "2026-12-02T12:24:03.666508+00:00",
+  "created_at": "2026-12-02T17:43:23.460224+00:00",
+  "updated_at": "2026-12-02T17:43:23.461593+00:00",
   "version": 1,
   "source": "template",
   "intake": {
@@ -67,7 +67,7 @@
       {
         "id": "activities",
         "heading": "Qualifying R&D activities",
-        "text": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "text": "Work planned or under way, in the client's words.",
         "bullets": [
           "Wir planen eine Versuchsreihe auf einem Prüfstand mit systematisch variierten Temperaturen und dokumentieren die Ergebnisse.",
           "Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
@@ -242,8 +242,15 @@
         "id": "new_knowledge",
         "label": "New knowledge",
         "status": "covered",
-        "score": 4.0,
+        "score": 5.0,
         "evidence": [
+          {
+            "signal_id": "nk_compared",
+            "field": "novelty",
+            "phrase": "bisher",
+            "sentence": "Ein neuartiges Verfahren, das nach dem Stand der Technik bisher nicht existiert.",
+            "negated": false
+          },
           {
             "signal_id": "nk_novel",
             "field": "novelty",
@@ -265,8 +272,15 @@
         "id": "uncertainty",
         "label": "Technical uncertainty",
         "status": "covered",
-        "score": 3.0,
+        "score": 5.0,
         "evidence": [
+          {
+            "signal_id": "un_plain",
+            "field": "uncertainty",
+            "phrase": "unklar, ob",
+            "sentence": "Es ist unklar, ob sich die Schichten mit einem thermischen Verfahren trennen lassen, ohne die Fasern zu beschädigen.",
+            "negated": false
+          },
           {
             "signal_id": "un_uncertain",
             "field": "uncertainty",
@@ -313,6 +327,6 @@
     "negated": [],
     "requires_confirmation": false,
     "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
-    "config_version": "1"
+    "config_version": "2"
   }
 }

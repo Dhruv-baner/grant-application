@@ -1,27 +1,68 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { eur, pct, splitLabel, splitPlaceholders } from "@/lib/format";
+import { eur, pct, splitLabel } from "@/lib/format";
+import { locate, segments } from "@/lib/highlight";
+import type { EvidenceItem } from "@/lib/evidence";
 import type { CostSection, CriticPoint, Draft, DraftSection } from "@/lib/types";
 import { RatingBadge, Warning } from "./ui";
+import { UsefulMarks } from "./UsefulMarks";
 
+const STATUS_WORD = { covered: "covered", weak: "hinted at", missing: "missing" } as const;
+const PLACEHOLDER = /\[Consultant to confirm: ([^\]]+)\]/g;
+
+type Point = CriticPoint & { i: number };
+interface Marks { votes: Record<string, boolean>; onVote: (key: string, useful: boolean | null) => void }
+
+/** Plain text with open placeholders marked, for places that do not need the highlighter. */
 export function Rich({ text }: { text: string }) {
-  return <>{splitPlaceholders(text).map((s, i) => (s.hit ? <mark key={i}>{s.text}</mark> : <span key={i}>{s.text}</span>))}</>;
+  return <>{segments(text, []).map((s, i) => (s.kind === "placeholder" ? <span key={i} className="font-medium text-caution underline decoration-dotted underline-offset-4">{s.text}</span> : <span key={i}>{s.text}</span>))}</>;
 }
 
-function Paragraphs({ text }: { text: string }) {
+function Note({ children }: { children: ReactNode }) {
+  return <div className="space-y-1">{children}</div>;
+}
+
+function ReviewerNote({ p, marks }: { p: Point; marks?: Marks }) {
   return (
-    <div className="space-y-4">
-      {text.split(/\n{2,}/).filter(Boolean).map((p, i) => {
-        const [label, rest] = splitLabel(p);
-        return (
-          <div key={i}>
-            {label && <p className="text-xs font-medium text-muted">{label.replace(/:$/, "")}</p>}
-            <p className="whitespace-pre-line"><Rich text={rest} /></p>
-          </div>
-        );
-      })}
+    <Note>
+      <p><strong className="font-semibold text-caution">{p.severity === "major" ? "Reviewer, serious" : "Reviewer"}</strong> {p.comment}</p>
+      {marks && <UsefulMarks markKey={`reviewer_point:${p.i}`} votes={marks.votes} onVote={marks.onVote} />}
+    </Note>
+  );
+}
+
+/** One paragraph or bullet, with the notes that belong to it in the margin beside it. */
+function Passage({ label, text, bullet, evidence, points, marks }: {
+  label?: string | null; text: string; bullet?: boolean; evidence: EvidenceItem[]; points: Point[]; marks?: Marks;
+}) {
+  const used = evidence.filter((e) => locate(text, e.text));
+  const mine = points.filter((p) => locate(text, p.quote));
+  const open = [...text.matchAll(PLACEHOLDER)].map((m) => m[1]);
+  const criteria = [...new Map(used.map((e) => [e.criterion, e])).values()];
+  const parts = segments(text, used.map((e) => e.text));
+  return (
+    <div className="grid gap-2 lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-10">
+      <div>
+        {label && <p className="font-sans text-xs font-medium text-muted">{label}</p>}
+        <p className="whitespace-pre-line font-serif text-base">
+          {bullet && <span aria-hidden className="mr-2">&bull;</span>}
+          {parts.map((s, i) => s.kind === "evidence" ? <mark key={i}>{s.text}</mark>
+            : s.kind === "placeholder" ? <span key={i} className="font-medium text-caution underline decoration-dotted underline-offset-4">{s.text}</span>
+            : <span key={i}>{s.text}</span>)}
+        </p>
+      </div>
+      <div className="space-y-2 font-sans text-xs text-muted">
+        {criteria.map((e) => <p key={e.criterion}><strong className="font-semibold text-ink">Evidence</strong> for {e.criterion.toLowerCase()}, {STATUS_WORD[e.status]}.</p>)}
+        {open.map((o, i) => <p key={i}><strong className="font-semibold text-caution">To confirm</strong> {o}</p>)}
+        {mine.map((p) => <ReviewerNote key={p.i} p={p} marks={marks} />)}
+      </div>
     </div>
   );
+}
+
+function unitsOf(s: DraftSection): { label: string | null; text: string; bullet: boolean }[] {
+  const paragraphs = s.text.split(/\n{2,}/).filter(Boolean).map((p) => { const [label, rest] = splitLabel(p); return { label: label ? label.replace(/:$/, "") : null, text: rest, bullet: false }; });
+  return [...paragraphs, ...s.bullets.map((b) => ({ label: null, text: b, bullet: true }))];
 }
 
 interface EditorProps {
@@ -54,45 +95,6 @@ function SectionEditor({ section, saving, error, onSave, onCancel }: EditorProps
         <button className="btn-quiet" disabled={saving} onClick={onCancel}>Cancel</button>
       </div>
     </div>
-  );
-}
-
-function Notes({ points, back }: { points: CriticPoint[]; back?: string }) {
-  if (!points.length && !back) return null;
-  return (
-    <div className="mt-6 space-y-4 text-sm">
-      {points.map((p, i) => (
-        <div key={i} className="space-y-1">
-          <p><strong className="font-semibold text-caution">{p.severity === "major" ? "Reviewer, serious" : "Reviewer"}</strong> {p.comment}</p>
-          <p className="pl-4 text-muted">"{p.quote}"</p>
-        </div>
-      ))}
-      {back && (
-        <details className="text-muted">
-          <summary className="cursor-pointer font-medium text-ink">English back-translation, to check the German</summary>
-          <p className="mt-2 whitespace-pre-line">{back}</p>
-        </details>
-      )}
-    </div>
-  );
-}
-
-function SectionShell({ heading, rating, reason, edited, tag, onEdit, children }: {
-  heading: string; rating: DraftSection["rating"]; edited?: boolean; reason: string; tag?: string; onEdit?: () => void; children: ReactNode;
-}) {
-  return (
-    <section className="space-y-4 border-t border-line pt-10" aria-label={heading}>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="text-lg font-semibold">{heading}{edited && <span className="ml-2 text-xs font-normal text-muted">edited by consultant</span>}</h3>
-        <div className="flex items-baseline gap-6">
-          <RatingBadge level={rating.level} />
-          {onEdit && <button className="link" onClick={onEdit}>Edit</button>}
-        </div>
-      </div>
-      <p className="max-w-prose text-xs text-muted">{reason}</p>
-      {tag && <p className="text-xs font-medium text-ink">{tag}</p>}
-      <div className="text-base">{children}</div>
-    </section>
   );
 }
 
@@ -139,19 +141,62 @@ function CostTable({ costs }: { costs: CostSection }) {
   );
 }
 
+
+function Notes({ back }: { back?: string }) {
+  if (!back) return null;
+  return (
+    <details className="mt-6 font-sans text-sm text-muted">
+      <summary className="cursor-pointer font-medium text-ink">English back-translation, to check the German</summary>
+      <p className="mt-2 whitespace-pre-line">{back}</p>
+    </details>
+  );
+}
+
+function SectionShell({ heading, rating, reason, edited, tag, onEdit, loose, marks, children }: {
+  heading: string; rating: DraftSection["rating"]; edited?: boolean; reason: string; tag?: string; onEdit?: () => void;
+  loose?: Point[]; marks?: Marks; children: ReactNode;
+}) {
+  return (
+    <section className="space-y-6 border-t border-line pt-10" aria-label={heading}>
+      <div className="space-y-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+          <h3 className="font-serif text-lg font-semibold">{heading}{edited && <span className="ml-2 font-sans text-xs font-normal text-muted">edited by consultant</span>}</h3>
+          <div className="flex items-baseline gap-6 font-sans">
+            <RatingBadge level={rating.level} />
+            {onEdit && <button className="link" onClick={onEdit}>Edit</button>}
+          </div>
+        </div>
+        <div className="grid gap-2 font-sans lg:grid-cols-[minmax(0,1fr)_220px] lg:gap-10">
+          <div className="space-y-1">
+            <p className="max-w-prose text-xs text-muted">{reason}</p>
+            {tag && <p className="text-xs font-medium text-ink">{tag}</p>}
+          </div>
+          <div className="space-y-2 text-xs text-muted">{(loose ?? []).map((p) => <ReviewerNote key={p.i} p={p} marks={marks} />)}</div>
+        </div>
+      </div>
+      <div>{children}</div>
+    </section>
+  );
+}
+
 interface Props {
   draft: Draft;
   critic?: CriticPoint[];
+  evidence?: EvidenceItem[];
+  votes?: Record<string, boolean>;
+  onVote?: (key: string, useful: boolean | null) => void;
   editable: boolean;
   onSaveTitle: (title: string) => Promise<void>;
   onSaveSection: (id: string, patch: { text: string; bullets?: string[] }) => Promise<void>;
 }
 
-export function ReviewDocument({ draft, critic = [], editable, onSaveTitle, onSaveSection }: Props) {
+export function ReviewDocument({ draft, critic = [], evidence = [], votes, onVote, editable, onSaveTitle, onSaveSection }: Props) {
   const [editing, setEditing] = useState<string | null>(null);
   const [title, setTitle] = useState(draft.title);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const marks: Marks | undefined = votes && onVote ? { votes, onVote } : undefined;
+  const points: Point[] = critic.map((p, i) => ({ ...p, i }));
 
   async function run(fn: () => Promise<void>) {
     setSaving(true); setError(null);
@@ -159,7 +204,7 @@ export function ReviewDocument({ draft, critic = [], editable, onSaveTitle, onSa
   }
 
   return (
-    <article aria-label="Draft application" lang={draft.language} className="space-y-10 lg:pr-10">
+    <article aria-label="Draft application" lang={draft.language} className="space-y-10">
       {draft.language === "de" && (
         <Warning label="Machine translation">This German version was made by AI. Have a German speaker check it before it is sent. The English back-translation under each section helps you check it.</Warning>
       )}
@@ -177,37 +222,41 @@ export function ReviewDocument({ draft, critic = [], editable, onSaveTitle, onSa
           </div>
         ) : (
           <div className="flex items-start justify-between gap-6">
-            <h2 className="text-xl font-semibold"><Rich text={draft.title} /></h2>
+            <h2 className="font-serif text-xl font-semibold"><Rich text={draft.title} /></h2>
             {editable && <button className="link shrink-0" onClick={() => { setTitle(draft.title); setEditing("title"); }}>Edit</button>}
           </div>
         )}
       </header>
 
-      {draft.sections.map((s) => (
-        <SectionShell key={s.id} heading={s.heading} rating={s.rating} reason={s.rating.reason} edited={s.edited}
-          tag={s.id === "uncertainty" ? "This is the part the BSFZ judges." : undefined}
-          onEdit={editable && editing !== s.id ? () => { setError(null); setEditing(s.id); } : undefined}>
-          {editing === s.id ? (
-            <SectionEditor section={s} saving={saving} error={error} onCancel={() => { setEditing(null); setError(null); }}
-              onSave={(patch) => run(() => onSaveSection(s.id, patch))} />
-          ) : (
-            <>
-              <Paragraphs text={s.text} />
-              {s.bullets.length > 0 && (
-                <ul className="mt-4 list-disc space-y-2 pl-6">
-                  {s.bullets.map((b, i) => <li key={i}><Rich text={b} /></li>)}
-                </ul>
-              )}
-              <Notes points={critic.filter((p) => p.section === s.id)} back={draft.back_translation?.[s.id]} />
-            </>
-          )}
-        </SectionShell>
-      ))}
+      {draft.sections.map((s) => {
+        const units = unitsOf(s);
+        const loose = points.filter((p) => p.section === s.id && !units.some((u) => locate(u.text, p.quote)));
+        const sectionPoints = points.filter((p) => p.section === s.id);
+        return (
+          <SectionShell key={s.id} heading={s.heading} rating={s.rating} reason={s.rating.reason} edited={s.edited} loose={loose} marks={marks}
+            tag={s.id === "uncertainty" ? "This is the part the BSFZ judges." : undefined}
+            onEdit={editable && editing !== s.id ? () => { setError(null); setEditing(s.id); } : undefined}>
+            {editing === s.id ? (
+              <SectionEditor section={s} saving={saving} error={error} onCancel={() => { setEditing(null); setError(null); }}
+                onSave={(patch) => run(() => onSaveSection(s.id, patch))} />
+            ) : (
+              <>
+                <div className="space-y-6">
+                  {units.map((u, i) => <Passage key={i} label={u.label} text={u.text} bullet={u.bullet} evidence={evidence} points={sectionPoints} marks={marks} />)}
+                </div>
+                <Notes back={draft.back_translation?.[s.id]} />
+              </>
+            )}
+          </SectionShell>
+        );
+      })}
 
       <SectionShell heading={draft.costs.heading} rating={draft.costs.rating} reason={draft.costs.rating.reason}>
-        <Paragraphs text={draft.costs.text} />
+        <div className="space-y-4 font-serif text-base">
+          {draft.costs.text.split(/\n{2,}/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}
+        </div>
         <CostTable costs={draft.costs} />
-        <p className="mt-4 text-xs text-muted">Figures come from the cost engine and cannot be edited here. To change them, edit the intake.</p>
+        <p className="mt-4 font-sans text-xs text-muted">Figures come from the cost engine and cannot be edited here. To change them, edit the intake.</p>
       </SectionShell>
     </article>
   );

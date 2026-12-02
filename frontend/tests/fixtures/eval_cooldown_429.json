@@ -1,0 +1,7 @@
+{
+  "detail": {
+    "code": "eval_cooldown",
+    "reasons": [],
+    "message": "The AI was measured less than a minute ago, and that run is shown on this page. You can run it again in about 5 minutes."
+  }
+}

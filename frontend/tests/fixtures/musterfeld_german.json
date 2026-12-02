@@ -1,8 +1,8 @@
 {
   "id": 1,
   "status": "drafted",
-  "created_at": "2026-12-02T12:24:03.940232+00:00",
-  "updated_at": "2026-12-02T12:24:03.954235+00:00",
+  "created_at": "2026-12-02T17:43:23.753360+00:00",
+  "updated_at": "2026-12-02T17:43:23.768101+00:00",
   "version": 2,
   "source": "ai",
   "intake": {
@@ -61,7 +61,7 @@
       {
         "id": "activities",
         "heading": "Qualifizierende F&E-Tätigkeiten",
-        "text": "Geplante oder laufende Arbeiten, in den Worten des Kunden. Jede Tätigkeit bezieht sich auf die oben genannte offene technische Frage.",
+        "text": "Geplante oder laufende Arbeiten, in den Worten des Kunden.",
         "bullets": [
           "Drei Signalverarbeitungsverfahren werden auf einem Prüfstand getestet.",
           "Ein Universitätslabor führt einen Teil der Forschung zur Signalverarbeitung durch.",
@@ -151,7 +151,7 @@
     "back_translation": {
       "summary": "Musterfeld Sensorik GmbH (85 employees, annual revenue about EUR 14,000,000). About the company: Makes vibration sensors for industrial pumps. Based in Augsburg.\n\nProject goal: Report a bearing fault in an industrial pump weeks before the failure, using a vibration sensor that runs on a small battery-powered chip.\n\nThe project began in the year 2025. 4 people work on it, about 60% of their time.",
       "uncertainty": "Open technical question: Nobody knows so far whether the early signal of damage can be told apart from the normal pump noise with so little computing power on the chip.\n\nWhat is new: An early warning sensor for pump bearings that manages with the limited computing power of a small battery-powered chip. That this is possible is not known today.",
-      "activities": "Geplante oder laufende Arbeiten, in den Worten des Kunden. Jede Tätigkeit bezieht sich auf die oben genannte offene technische Frage.\n\n- Three signal processing methods are being tested on a test rig.\n\n- A university laboratory carries out part of the research on signal processing.\n\n- Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]",
+      "activities": "Geplante oder laufende Arbeiten, in den Worten des Kunden.\n\n- Three signal processing methods are being tested on a test rig.\n\n- A university laboratory carries out part of the research on signal processing.\n\n- Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]",
       "title": "Battery-powered early warning sensor for bearing damage in pumps"
     }
   },
@@ -286,6 +286,6 @@
     "negated": [],
     "requires_confirmation": false,
     "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
-    "config_version": "1"
+    "config_version": "2"
   }
 }

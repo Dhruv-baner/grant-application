@@ -1,24 +1,51 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DemoNotice } from "@/components/DemoNotice";
+import { DemoFooter } from "@/components/DemoFooter";
+import { DocumentIntake } from "@/components/DocumentIntake";
+import { HealthContext } from "@/components/Health";
+import { emptyForm } from "@/lib/form";
+import { aiStatus } from "@/lib/status";
 import { api } from "@/lib/api";
 
-describe("the public demo notice", () => {
-  it("says what a visitor needs to know, in plain words", () => {
-    const out = renderToStaticMarkup(<DemoNotice on />);
-    expect(out).toContain("Public demo");
-    expect(out).toContain("Anyone with this link can see everything here");
-    expect(out).toContain("do not enter real client data");
-    expect(out).toContain("daily limit");
+describe("the demo footer", () => {
+  it("says what a visitor needs to know, quietly, at the foot of the page", () => {
+    const out = renderToStaticMarkup(<DemoFooter on />);
+    expect(out).toMatch(/^<footer/);
+    expect(out).toContain("Demo with sample data");
+    expect(out).toContain("Anyone with this link can see what is entered here");
+    expect(out).toContain("made-up details only");
+    expect(out).not.toMatch(/Public demo|<strong/);                       // no warning box, no label
   });
   it("is not shown on a laptop", () => {
-    expect(renderToStaticMarkup(<DemoNotice on={false} />)).toBe("");
+    expect(renderToStaticMarkup(<DemoFooter on={false} />)).toBe("");
   });
   it("is controlled by one setting made when the site is built", () => {
     vi.stubEnv("NEXT_PUBLIC_DEMO", "true");
-    expect(renderToStaticMarkup(<DemoNotice />)).toContain("Public demo");
+    expect(renderToStaticMarkup(<DemoFooter />)).toContain("Demo with sample data");
     vi.stubEnv("NEXT_PUBLIC_DEMO", "false");
-    expect(renderToStaticMarkup(<DemoNotice />)).toBe("");
+    expect(renderToStaticMarkup(<DemoFooter />)).toBe("");
+  });
+  it("puts a hint where real client text is most likely to be pasted, on the hosted demo only", () => {
+    const withAi = (demo: boolean) => renderToStaticMarkup(
+      <HealthContext.Provider value={{ health: { status: "ok", version: "x", database: "ok", ai_enabled: true }, offline: false, loading: false }}>
+        <DocumentIntake form={emptyForm(2026)} onApply={() => {}} demo={demo} />
+      </HealthContext.Provider>);
+    expect(withAi(true)).toContain("Paste made-up or sample text only. This site is public.");
+    expect(withAi(false)).not.toContain("This site is public");
+  });
+});
+
+describe("the status words", () => {
+  const h = (ai: boolean) => ({ status: "ok", version: "x", database: "ok" as const, ai_enabled: ai });
+  it("say enabled or disabled, never on or off", () => {
+    expect(aiStatus(h(true), false, false)).toBe("AI enabled");
+    expect(aiStatus(h(false), false, false)).toBe("AI disabled");
+  });
+  it("say when the backend cannot be reached, or is still being checked", () => {
+    expect(aiStatus(null, true, false)).toBe("Backend offline");
+    expect(aiStatus(null, false, true)).toBe("Checking backend");
+    expect(aiStatus(null, false, false)).toBe("Checking backend");
+    expect(aiStatus(h(true), true, false)).toBe("Backend offline");
   });
 });
 

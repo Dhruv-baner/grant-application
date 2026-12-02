@@ -64,9 +64,16 @@
           "phrase": "website",
           "sentence": "Our website looks outdated and loads slowly.",
           "negated": false
+        },
+        {
+          "signal_id": "ro_standard_word",
+          "field": "approach",
+          "phrase": "standard",
+          "sentence": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+          "negated": false
         }
       ],
-      "routine_score": 7.0,
+      "routine_score": 8.0,
       "negated": [
         {
           "signal_id": "un_risk",
@@ -78,7 +85,7 @@
       ],
       "requires_confirmation": true,
       "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
-      "config_version": "1"
+      "config_version": "2"
     }
   }
 }

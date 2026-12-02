@@ -43,7 +43,7 @@ export function Skeleton({ lines = 3 }: { lines?: number }) {
 export function PageTitle({ title, children }: { title: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
-      <h1 className="text-xl font-semibold">{title}</h1>
+      <h1 className="font-serif text-xl font-semibold">{title}</h1>
       {children}
     </div>
   );

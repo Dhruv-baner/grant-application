@@ -6,56 +6,125 @@ import { EvalsView } from "@/components/EvalsView";
 import { HealthContext } from "@/components/Health";
 import { ResearchPanel, ResearchView } from "@/components/ResearchPanel";
 import { CompareTable, MatchBlock, NetherlandsChoice } from "@/components/SchemesPanel";
-import type { EvalReport, ResearchRun, SchemeMatches, SchemesList } from "@/lib/types";
+import type { EvalReport, ResearchRun, SavedEvalRun, SchemeMatches, SchemesList } from "@/lib/types";
 
 const fixture = <T,>(n: string): T => JSON.parse(readFileSync(path.join(__dirname, "fixtures", `${n}.json`), "utf8"));
 const report: EvalReport = JSON.parse(readFileSync(path.join(__dirname, "../../backend/fixtures/evals/report.json"), "utf8"));
 const run = fixture<ResearchRun>("research_run");
+const aiRun = fixture<SavedEvalRun>("eval_ai_run");
 const match = fixture<SchemeMatches>("schemes_match");
 const list = fixture<SchemesList>("schemes_list");
 const html = (el: React.ReactElement) => renderToStaticMarkup(el);
 const noop = () => {};
 
+const frozen = report.splits.rules.frozen;
+const view = (props: Partial<React.ComponentProps<typeof EvalsView>> = {}) =>
+  html(<EvalsView report={report} aiEnabled onRunAi={noop} runningAi={false} onRerun={noop} rerunning={false} {...props} />);
+
 describe("the evals page", () => {
-  it("shows the saved baseline honestly, and says the AI has not been run", () => {
-    const out = html(<EvalsView report={report} onRerun={noop} rerunning={false} />);
+  it("leads with the cases nothing was tuned on, and says in plain words what the columns mean", () => {
+    const out = view();
     expect(out).toContain("Read this first");
     expect(out).toContain("not by a consultant");
-    expect(out).toContain(`${report.rules.correct} of ${report.rules.n}`);
-    expect(out).toContain("The AI check has not been run on this set yet");
-    expect(out).toContain("make evals-ai");
+    expect(out).toContain(`Measured on ${frozen.n} cases nothing was tuned on`);
+    expect(out).toContain(`${frozen.correct} of ${frozen.n}`);
+    expect(out).toContain("needs more information");
     expect(out).toContain("Routine called R&amp;D");
-    expect(out).toContain(`${report.faithfulness.passed} of ${report.faithfulness.checked}`);
-    expect(out).toContain(`${report.robustness.passed} of ${report.robustness.checked}`);
+    expect(out).toContain("is counted as not right, but it is a safe answer");
+    expect(out).toContain("a gap of two or three cases is noise");
   });
-  it("lists every case with its label and the reason for it, and marks wrong answers in words", () => {
-    const out = html(<EvalsView report={report} onRerun={noop} rerunning={false} />);
-    for (const r of report.rows) expect(out).toContain(r.id);
-    expect(out).toContain("Routine work in R&amp;D words");
-    expect((out.match(/>wrong</g) ?? []).length).toBe(report.rows.filter((r) => r.rules !== r.truth).length);
+  it("writes a sentence that adds up, so the numbers cannot be misread", () => {
+    const b = frozen.buckets;
+    expect(b.right + b.needs_info + b.off + b.costly_green + b.costly_red).toBe(frozen.n);
+    const out = view();
+    expect(out).toContain(`made <span class="num font-medium">${b.costly_green + b.costly_red}</span> costly mistakes`);
+    expect(out).toContain("never approved routine work or dismissed real R&amp;D");
   });
-  it("shows the AI, the three ways of combining and the model choice when they exist", () => {
-    const s = { ...report.rules, correct: 26, accuracy: 26 / 28, false_green: 0, false_red: 1, discarded: 2, errors: [] };
-    const withAi: EvalReport = {
-      ...report, ai: { models: { "cheap-model": { ...s, correct: 24, accuracy: 24 / 28 }, "strong-model": s }, primary: "strong-model" },
-      policies: { "strong-model": {
-        rules_only: { accuracy: 0.43, correct: 12, n: 28, false_green: 3, false_red: 0 },
-        ai_prevails: { accuracy: 0.93, correct: 26, n: 28, false_green: 0, false_red: 1 },
-        more_cautious: { accuracy: 0.6, correct: 17, n: 28, false_green: 0, false_red: 1 } } },
-      policy_choice: "ai_prevails", routing: { model: "cheap-model", accuracy: 24 / 28, best_accuracy: 26 / 28, tolerance: 0.05 },
-      rows: report.rows.map((r) => ({ ...r, ai: { "cheap-model": r.truth, "strong-model": r.truth } })),
-    };
-    const out = html(<EvalsView report={withAi} onRerun={noop} rerunning={false} />);
-    expect(out).toContain("AI check, strong-model");
-    expect(out).toContain("2 answers discarded by the safety checks");
+  it("explains why three groups, with the development and frozen numbers side by side", () => {
+    const out = view();
+    expect(out).toContain("Why three groups of cases?");
+    expect(out).toContain("Development, 17 cases");
+    expect(out).toContain("Test, seen early, 11 cases");
+    expect(out).toContain("Frozen, 30 cases");
+    expect(out).toContain("what that flattery looks like");
+    expect(report.splits.rules.dev.accuracy).toBeGreaterThan(frozen.accuracy);
+  });
+  it("offers a button where it used to say to run a command", () => {
+    const out = view();
+    expect(out).toContain("The AI has not been measured on these cases yet");
+    expect(out).toContain("Measure the AI on these 30 cases");
+    expect(out).toContain(`Measure all ${report.n_cases} cases instead`);
+    expect(out).toContain("one AI call per case");
+    expect(out).not.toContain("make evals-ai");
+    expect(out).not.toMatch(/<button[^>]*disabled=""[^>]*>Measure the AI/);
+  });
+  it("disables the button, and says why, when the AI is disabled", () => {
+    const out = view({ aiEnabled: false });
+    expect(out).toMatch(/<button[^>]*disabled=""[^>]*>Measure the AI/);
+    expect(out).toContain("Disabled. No API key is set, so the AI cannot be measured.");
+  });
+  it("shows that it is working, and any problem in words", () => {
+    const busy = view({ runningAi: true });
+    expect(busy).toContain("Measuring…");
+    expect(busy).toContain("Asking the AI about each case");
+    expect(busy).not.toContain("Measure all");
+    expect(view({ aiError: "The AI was measured less than a minute ago." })).toContain('role="alert">The AI was measured less than a minute ago.');
+  });
+  it("shows the AI beside the rules once it has been measured, with the same columns", () => {
+    const out = view({ aiRun });
+    const a = aiRun.report.splits.ai!.frozen;
+    expect(out).toContain(`AI, ${aiRun.model}`);
+    expect(out).toContain(`${a.correct} of ${a.n}`);
+    expect(out).toContain("Rules and AI together");
+    expect(out).toContain("Measure the AI again");
+    expect(out).not.toContain("has not been measured on these cases yet");
+    expect(out).toContain(`with ${aiRun.model} on the ${aiRun.report.n_cases} frozen cases`);
+    expect(a.false_green + a.false_red).toBe(2);                           // the fake judge was given one costly mistake of each kind
+  });
+  it("draws the results as bars, with the AI only when it exists", () => {
+    const plain = view();
+    expect(plain).toContain("How often each method is right");
+    expect(plain).toContain("The mistakes that cost something");
+    expect(plain).toContain(`${Math.round(frozen.accuracy * 100)}%`);
+    expect(plain).not.toContain("AI, routine called R&amp;D");
+    expect(view({ aiRun })).toContain("AI, routine called R&amp;D");
+  });
+  it("shows how the rules and the AI are combined, from the measured run", () => {
+    const out = view({ aiRun });
+    expect(out).toContain("How the rules and the AI are combined");
     expect(out).toContain("AI prevails when its quotes check out");
-    expect(out).toContain("Best on this set");
-    expect(out).toContain("Cheapest model that is good enough");
-    expect(out).toContain("cheap-model");
-    expect(out).not.toContain("has not been run on this set yet");
+    expect(out).toContain("Best on these cases");
+    expect(view()).not.toContain("How the rules and the AI are combined");
   });
-  it("can be told the check is running", () => {
-    expect(html(<EvalsView report={report} onRerun={noop} rerunning />)).toContain("Running…");
+  it("keeps the long list of cases closed until it is opened, and each case closed inside it", () => {
+    const out = view();
+    expect(out).toMatch(/<details><summary[^>]*>Every case, 58 in all<\/summary>/);
+    expect((out.match(/<details/g) ?? []).length).toBeGreaterThan(report.n_cases);          // one for the list and one for every case
+    expect(out).not.toMatch(/<details[^>]* open/);
+    for (const r of report.rows) expect(out).toContain(r.id);
+  });
+  it("shows inside a case what the client wrote and why it has its label", () => {
+    const r = report.rows.find((x) => x.id === "f-20")!;
+    const out = view();
+    expect(out).toContain("Why this label");
+    expect(out).toContain(r.why);
+    expect(out).toContain(r.request.uncertainty);
+    expect(out).toContain("Routine work in R&amp;D words");
+  });
+  it("marks a wrong answer in words and colour, for the rules and for the AI", () => {
+    const wrongRules = report.rows.filter((r) => r.rules !== r.truth).length;
+    expect((view().match(/font-medium text-bad/g) ?? []).length).toBeGreaterThanOrEqual(wrongRules);
+    const wrongAi = aiRun.report.rows.filter((r) => r.ai[aiRun.model] !== r.truth).length;
+    expect(wrongAi).toBe(3);
+    expect((view({ aiRun }).match(/font-medium text-bad/g) ?? []).length).toBeGreaterThanOrEqual(wrongRules + wrongAi);
+  });
+  it("can be told the free check is running", () => {
+    expect(view({ rerunning: true })).toContain("Running…");
+  });
+  it("still shows that the drafts stay faithful and awkward input is handled", () => {
+    const out = view();
+    expect(out).toContain(`${report.faithfulness!.passed} of ${report.faithfulness!.checked}`);
+    expect(out).toContain(`${report.robustness!.passed} of ${report.robustness!.checked}`);
   });
 });
 
@@ -120,7 +189,7 @@ describe("company research", () => {
   });
   it("says the agent is off without a key and keeps replays available", () => {
     const off = html(<HealthContext.Provider value={{ health: { status: "ok", version: "x", database: "ok", ai_enabled: false }, offline: false, loading: false }}><ResearchPanel enquiryId={1} onChanged={noop} /></HealthContext.Provider>);
-    expect(off).toContain("Off. No API key is set");
+    expect(off).toContain("Disabled. No API key is set");
     expect(off).toContain("replay a saved example");
     expect(off).toContain("up to 5 searches");
     expect(off).toContain("no figure is ever changed by research");
