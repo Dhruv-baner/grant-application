@@ -1,0 +1,22 @@
+{
+  "confirm_low_eligibility": false,
+  "intake": {
+    "company_name": "Rheinland Recycling GmbH",
+    "company_description": "Recycles plastic parts from end-of-life vehicles.",
+    "employees": 120,
+    "annual_revenue": "22000000",
+    "registered_in_germany": true,
+    "project_title": "Thermal separation of composite plastics",
+    "problem": "Wir wollen Verbundkunststoffe aus Fahrzeugteilen sortenrein trennen, ohne sie vorher zu zerkleinern.",
+    "uncertainty": "Es ist unklar, ob sich die Schichten mit einem thermischen Verfahren trennen lassen, ohne die Fasern zu beschädigen. Das Ergebnis ist ungewiss.",
+    "novelty": "Ein neuartiges Verfahren, das nach dem Stand der Technik bisher nicht existiert.",
+    "approach": "Wir planen eine Versuchsreihe auf einem Prüfstand mit systematisch variierten Temperaturen und dokumentieren die Ergebnisse.",
+    "project_start_year": 2025,
+    "team_headcount": 5,
+    "time_share_percent": 50,
+    "years": [
+      { "year": 2025, "personnel": "150000", "contractors": "20000", "depreciation": "30000" },
+      { "year": 2026, "personnel": "210000", "contractors": "35000", "depreciation": "30000" }
+    ]
+  }
+}

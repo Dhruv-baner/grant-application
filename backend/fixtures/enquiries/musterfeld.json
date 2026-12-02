@@ -1,0 +1,12 @@
+{
+  "name": "Musterfeld Sensorik (the brief's sample)",
+  "why": "Clear R&D. The form fields are written by us from the brief's sample text. Expected to cover all three criteria.",
+  "truth": "likely_rd",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "Warn of bearing damage in an industrial pump weeks before it fails, using a vibration sensor that runs on a small battery-powered chip.",
+    "uncertainty": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+    "novelty": "An early-warning sensor for pump bearings that works within the limited computing power of a small battery-powered chip. This is not known to be possible today.",
+    "approach": "Three signal-processing methods are being tested on a test rig. A university lab runs part of the signal-processing research."
+  }
+}

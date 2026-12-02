@@ -1,0 +1,12 @@
+{
+  "name": "Shop recommendation feature (borderline)",
+  "why": "Product work with some real uncertainty but mostly standard methods. A human could argue either way.",
+  "truth": "borderline",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "We want to add product recommendations to our online shop for used machine parts.",
+    "uncertainty": "It is unclear how well recommendations will work with our small amount of order data.",
+    "novelty": "Recommendations based on repair history are new for our market.",
+    "approach": "We will try different settings on past orders and compare the results."
+  }
+}

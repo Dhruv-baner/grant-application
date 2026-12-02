@@ -1,0 +1,224 @@
+import glob
+import json
+import time
+from pathlib import Path
+
+import pytest
+import yaml
+
+from app.eligibility import ConfigError, EligibilityRequest, load_config, screen
+
+FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "enquiries"
+
+
+def fixture(name):
+    return json.loads((FIXTURES / f"{name}.json").read_text(encoding="utf-8"))
+
+
+def run(name):
+    return screen(EligibilityRequest(**fixture(name)["request"]))
+
+
+def crit(result, cid):
+    return next(c for c in result.criteria if c.id == cid)
+
+
+def text_req(**fields):
+    base = dict(registered_in_germany=True, problem="x " * 30)   # enough words to pass the thin-text check
+    return EligibilityRequest(**{**base, **fields})
+
+
+# --- the fixture enquiries ---------------------------------------------------------------------
+
+@pytest.mark.parametrize("name,expected", [
+    ("musterfeld", "likely_rd"),
+    ("recycling_de", "likely_rd"),
+    ("shop_recommendations", "borderline"),
+    ("website_redesign", "unlikely"),
+])
+def test_rules_get_the_clear_cases_right(name, expected):
+    r = run(name)
+    assert r.verdict == expected == fixture(name)["truth"]
+    assert r.source == "rules"
+
+
+def test_sample_covers_all_three_criteria_with_evidence():
+    r = run("musterfeld")
+    assert [c.status for c in r.criteria] == ["covered"] * 3
+    for c in r.criteria:
+        assert c.evidence and c.question is None
+        ev = c.evidence[0]
+        assert ev.phrase.lower() in ev.sentence.lower() and ev.field
+
+
+def test_website_redesign_is_unlikely_and_explains_why():
+    r = run("website_redesign")
+    assert r.requires_confirmation is True
+    assert r.routine_score >= 2
+    assert {"ro_redesign", "ro_migration"} <= {e.signal_id for e in r.routine_signals}
+    assert all(c.question for c in r.criteria)          # asks what is missing
+
+
+def test_german_text_is_understood():
+    r = run("recycling_de")
+    assert [c.status for c in r.criteria] == ["covered"] * 3
+
+
+def test_borderline_case_shows_partial_coverage_and_questions():
+    r = run("shop_recommendations")
+    statuses = {c.id: c.status for c in r.criteria}
+    assert statuses == {"new_knowledge": "missing", "uncertainty": "weak", "systematic": "weak"}
+    assert crit(r, "new_knowledge").question
+
+
+# --- documented weaknesses: if these tests start failing, the screen got better ----------------
+
+def test_known_weakness_buzzwords_fool_the_screen():
+    r = run("buzzword_trap")
+    assert fixture("buzzword_trap")["truth"] == "unlikely"
+    assert r.verdict == "likely_rd"          # wrong on purpose: the AI judge must beat this
+
+
+def test_known_weakness_plain_words_are_missed():
+    r = run("plain_words_rd")
+    assert fixture("plain_words_rd")["truth"] == "likely_rd"
+    assert r.verdict == "needs_info"         # under-scored: it only sees words
+
+
+def test_result_always_carries_the_caveat():
+    assert "cannot read meaning" in run("musterfeld").caveat
+
+
+# --- the Germany gate --------------------------------------------------------------------------
+
+def test_not_registered_in_germany_overrides_everything():
+    data = fixture("musterfeld")["request"] | {"registered_in_germany": False}
+    r = screen(EligibilityRequest(**data))
+    assert r.verdict == "not_eligible" and r.gate.germany == "fail" and r.requires_confirmation
+
+
+def test_unknown_registration_is_flagged_not_blocked():
+    data = fixture("musterfeld")["request"] | {"registered_in_germany": None}
+    r = screen(EligibilityRequest(**data))
+    assert r.gate.germany == "unknown" and r.verdict == "likely_rd"
+
+
+# --- thin, empty and odd input ------------------------------------------------------------------
+
+@pytest.mark.parametrize("fields", [{}, {"problem": "   "}, {"problem": "We make sensors."}])
+def test_thin_input_asks_for_more(fields):
+    r = screen(EligibilityRequest(registered_in_germany=True, **fields))
+    assert r.verdict == "needs_info" and not r.requires_confirmation
+
+
+def test_plain_text_with_no_signals_needs_info_not_unlikely():
+    r = screen(text_req(problem="We make industrial pumps for customers across Europe. " * 4))
+    assert r.verdict == "needs_info"
+
+
+def test_very_long_text_is_fast():
+    long = "We run experiments to test an uncertain novel approach. " * 85      # just under the 5000-character limit
+    start = time.perf_counter()
+    r = screen(EligibilityRequest(registered_in_germany=True, problem=long, uncertainty=long, novelty=long, approach=long))
+    assert time.perf_counter() - start < 1.0 and r.verdict in {"likely_rd", "borderline"}
+
+
+def test_text_over_the_limit_is_rejected():
+    with pytest.raises(ValueError):
+        EligibilityRequest(problem="a" * 5001)
+
+
+def test_unicode_and_odd_characters_do_not_crash():
+    screen(text_req(novelty="Neuartig 🚀 — «Prüfstand» \u0000 <script>alert(1)</script> " * 5))
+
+
+# --- matching rules ------------------------------------------------------------------------------
+
+def test_matching_is_case_insensitive_and_matches_word_starts():
+    r = screen(text_req(approach="EXPERIMENTAL setups and Experiments on a Test-Rig."))
+    assert crit(r, "systematic").status == "covered"
+
+
+def test_hyphens_and_spaces_are_interchangeable():
+    r = screen(text_req(novelty="Beyond the state-of-the-art in this field."))
+    assert crit(r, "new_knowledge").status == "covered"
+
+
+def test_phrases_match_from_word_start_not_inside_words():
+    # "trial" must not match inside "industrial"
+    r = screen(text_req(approach="Industrial customers need this."))
+    assert crit(r, "systematic").status == "missing"
+
+
+def test_repeating_a_signal_does_not_raise_the_score():
+    once = crit(screen(text_req(approach="experiment")), "systematic").score
+    many = crit(screen(text_req(approach="experiment experiment experiment")), "systematic").score
+    assert once == many
+
+
+def test_words_in_the_other_fields_count_half():
+    own = crit(screen(text_req(approach="We run an experiment.")), "systematic").score
+    other = crit(screen(text_req(problem="x " * 30 + "We run an experiment.")), "systematic").score
+    assert other == own / 2
+
+
+# --- negation guard --------------------------------------------------------------------------------
+
+def test_negated_phrases_do_not_count_and_are_reported():
+    r = screen(text_req(novelty="This is not a novel approach. We have no experiments planned."))
+    assert crit(r, "new_knowledge").status == "missing"
+    assert crit(r, "systematic").status == "missing"
+    assert {"novel", "experiment"} <= {e.phrase.lower() for e in r.negated}
+
+
+def test_phrases_that_contain_a_negation_still_count():
+    r = screen(text_req(novelty="There is no existing solution for this."))
+    assert crit(r, "new_knowledge").status == "covered"
+
+
+def test_negated_routine_signal_is_ignored():
+    r = screen(text_req(problem="x " * 30 + "This is not a migration of our old system."))
+    assert r.routine_score == 0
+
+
+# --- the config file ------------------------------------------------------------------------------
+
+def test_shipped_config_is_valid_and_has_all_parts():
+    cfg = load_config()
+    assert set(cfg.criteria) == {"new_knowledge", "uncertainty", "systematic"}
+    assert {s.criterion for s in cfg.signals} == set(cfg.criteria) | {"routine"}
+
+
+def test_a_user_can_add_a_signal_without_changing_code(tmp_path):
+    raw = yaml.safe_load((Path(__file__).resolve().parents[1] / "app" / "eligibility" / "signals.yaml").read_text())
+    raw["signals"].append({"id": "sy_custom", "criterion": "systematic", "weight": 2, "phrases": ["wind tunnel"]})
+    path = tmp_path / "signals.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    req = text_req(approach="We test the shape in a wind tunnel.")
+    assert crit(screen(req), "systematic").score < 2                       # default config: only 'test'
+    assert crit(screen(req, load_config(path)), "systematic").status == "covered"
+
+
+@pytest.mark.parametrize("mutate,message", [
+    (lambda r: r["signals"].append({"id": "x", "criterion": "nonsense", "weight": 1, "phrases": ["abc"]}), "unknown criterion"),
+    (lambda r: r["signals"].append(dict(r["signals"][0])), "duplicate"),
+    (lambda r: r["signals"][0].update(weight=9), "weight"),
+    (lambda r: r["signals"][0].update(phrases=[]), "phrases"),
+    (lambda r: r["signals"][0].update(phrases=["ab"]), "3 characters"),
+])
+def test_bad_config_fails_with_a_readable_message(tmp_path, mutate, message):
+    raw = yaml.safe_load((Path(__file__).resolve().parents[1] / "app" / "eligibility" / "signals.yaml").read_text())
+    mutate(raw)
+    path = tmp_path / "bad.yaml"
+    path.write_text(yaml.safe_dump(raw), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(path)
+
+
+def test_missing_config_file_fails_clearly(tmp_path):
+    with pytest.raises(ConfigError, match="Cannot read"):
+        load_config(tmp_path / "nope.yaml")
+
+
+def test_every_fixture_file_is_covered_by_a_test():
+    assert len(glob.glob(str(FIXTURES / "*.json"))) == 6

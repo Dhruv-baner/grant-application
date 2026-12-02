@@ -1,0 +1,12 @@
+{
+  "name": "Recycling-Verfahren (German-language R&D)",
+  "why": "Clear R&D written in German. Shows the check works on German text, which is what real enquiries will contain.",
+  "truth": "likely_rd",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "Wir wollen Verbundkunststoffe aus Fahrzeugteilen sortenrein trennen, ohne sie vorher zu zerkleinern.",
+    "uncertainty": "Es ist unklar, ob sich die Schichten mit einem thermischen Verfahren trennen lassen, ohne die Fasern zu beschädigen. Das Ergebnis ist ungewiss.",
+    "novelty": "Ein neuartiges Verfahren, das nach dem Stand der Technik bisher nicht existiert.",
+    "approach": "Wir planen eine Versuchsreihe auf einem Prüfstand mit systematisch variierten Temperaturen und dokumentieren die Ergebnisse."
+  }
+}

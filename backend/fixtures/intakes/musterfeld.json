@@ -1,0 +1,19 @@
+{
+  "confirm_low_eligibility": false,
+  "intake": {
+    "company_name": "Musterfeld Sensorik GmbH",
+    "company_description": "Makes vibration sensors for industrial pumps. Based in Augsburg.",
+    "employees": 85,
+    "annual_revenue": "14000000",
+    "registered_in_germany": true,
+    "project_title": "Battery-powered early-warning sensor for pump bearing damage",
+    "problem": "Warn of bearing damage in an industrial pump weeks before it fails, using a vibration sensor that runs on a small battery-powered chip.",
+    "uncertainty": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+    "novelty": "An early-warning sensor for pump bearings that works within the limited computing power of a small battery-powered chip. This is not known to be possible today.",
+    "approach": "Three signal-processing methods are being tested on a test rig. A university lab runs part of the signal-processing research.",
+    "project_start_year": 2025,
+    "team_headcount": 4,
+    "time_share_percent": 60,
+    "years": [{ "year": 2026, "personnel": "280000", "contractors": "50000", "depreciation": "20000" }]
+  }
+}

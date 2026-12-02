@@ -1,0 +1,57 @@
+from datetime import datetime, timezone
+from typing import Optional
+
+from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from ..db import Base
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class Enquiry(Base):
+    __tablename__ = "enquiries"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    company_name: Mapped[str] = mapped_column(String(200), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="drafted")
+    intake: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    versions: Mapped[list["DraftVersion"]] = relationship(back_populates="enquiry", order_by="DraftVersion.version")
+    events: Mapped[list["AuditEvent"]] = relationship(back_populates="enquiry", order_by="AuditEvent.id")
+
+
+class DraftVersion(Base):
+    """Append-only: a new edit is a new row, and old rows are never changed."""
+    __tablename__ = "draft_versions"
+    __table_args__ = (UniqueConstraint("enquiry_id", "version"),)
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), index=True)
+    version: Mapped[int] = mapped_column(Integer)
+    source: Mapped[str] = mapped_column(String(20))            # template | ai | consultant
+    draft: Mapped[dict] = mapped_column(JSON)
+    intake: Mapped[dict] = mapped_column(JSON)                 # the intake this version was built from
+    cost_result: Mapped[dict] = mapped_column(JSON)
+    eligibility_result: Mapped[dict] = mapped_column(JSON)
+    note: Mapped[Optional[str]] = mapped_column(String(300), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+    enquiry: Mapped[Enquiry] = relationship(back_populates="versions")
+
+
+class AuditEvent(Base):
+    __tablename__ = "audit_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), index=True)
+    at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    actor: Mapped[str] = mapped_column(String(100), default="local user (no login yet)")
+    action: Mapped[str] = mapped_column(String(50))
+    detail: Mapped[dict] = mapped_column(JSON, default=dict)
+
+    enquiry: Mapped[Enquiry] = relationship(back_populates="events")

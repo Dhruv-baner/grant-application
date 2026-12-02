@@ -1,0 +1,18 @@
+{
+  "confirm_low_eligibility": false,
+  "intake": {
+    "company_name": "Teilehandel Nord GmbH",
+    "company_description": "Online shop for used machine parts.",
+    "employees": 40,
+    "annual_revenue": "6000000",
+    "registered_in_germany": true,
+    "problem": "We want to add product recommendations to our online shop for used machine parts.",
+    "uncertainty": "It is unclear how well recommendations will work with our small amount of order data.",
+    "novelty": "Recommendations based on repair history are new for our market.",
+    "approach": "We will try different settings on past orders and compare the results.",
+    "project_start_year": 2026,
+    "team_headcount": 2,
+    "time_share_percent": 50,
+    "years": [{ "year": 2026, "personnel": "90000", "contractors": "0", "depreciation": "0" }]
+  }
+}

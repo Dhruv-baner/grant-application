@@ -1,0 +1,12 @@
+{
+  "name": "Order-system switch written with R&D buzzwords (known weakness)",
+  "why": "Routine work dressed in the right vocabulary. The rule screen is fooled on purpose: this documents its limit, and is the case the AI judge must beat.",
+  "truth": "unlikely",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "We are switching our back-office order system to another product.",
+    "uncertainty": "There is technical risk and uncertainty, and the outcome is unknown.",
+    "novelty": "A novel approach, beyond the state of the art, that has not been done before.",
+    "approach": "We run systematic experiments and a documented test series."
+  }
+}

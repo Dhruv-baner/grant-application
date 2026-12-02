@@ -1,0 +1,12 @@
+{
+  "name": "Website redesign (routine work)",
+  "why": "The brief asks for a routine case. Should be flagged as unlikely R&D, with the reasons shown.",
+  "truth": "unlikely",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "Our website looks outdated and loads slowly. We want a redesign with a better mobile layout and a new logo.",
+    "uncertainty": "We know how to do this. There is no technical risk.",
+    "novelty": "Nothing new technically. It will look more modern.",
+    "approach": "We hire an agency, use a standard WordPress template and migrate our existing content."
+  }
+}

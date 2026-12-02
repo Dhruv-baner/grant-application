@@ -1,0 +1,133 @@
+# What the rule-based R&D screen looks for. Edit this file to add or change signals: no code needed.
+#
+# Each signal has a weight (1 = hint, 2 = strong) and phrases in English and German.
+# Matching is case-insensitive. A phrase matches from the start of a word, so "experiment" also
+# matches "experiments" and "experimental". Start a phrase with * to match inside a word
+# (useful for German compounds). Spaces also match hyphens: "state of the art" = "state-of-the-art".
+# Phrases right after "not", "no", "kein", "nicht", "ohne" and similar are ignored (crude negation guard).
+# A criterion is "covered" at a score of 2 or more. Words in the criterion's own field count in full,
+# words in other fields count half.
+version: "1"
+
+criteria:
+  new_knowledge:
+    label: New knowledge
+    primary_field: novelty
+    question: What is new compared with what already exists (the state of the art), and who else has tried this?
+  uncertainty:
+    label: Technical uncertainty
+    primary_field: uncertainty
+    question: What exactly do you not know yet, why can existing methods not solve it, and what could fail?
+  systematic:
+    label: Systematic approach
+    primary_field: approach
+    question: Which experiments, tests or work packages are planned, and how will you decide whether it worked?
+
+signals:
+  # ---- new knowledge -------------------------------------------------------------------------
+  - id: nk_novel
+    criterion: new_knowledge
+    weight: 2
+    phrases: ["novel", "neuartig", "unprecedented", "beispiellos"]
+  - id: nk_state_of_art
+    criterion: new_knowledge
+    weight: 2
+    phrases: ["state of the art", "stand der technik", "stand der wissenschaft", "state of research"]
+  - id: nk_nothing_existing
+    criterion: new_knowledge
+    weight: 2
+    phrases: ["no existing", "no known", "no comparable", "not available", "kein vergleichbar", "keine bekannte", "nicht verfügbar"]
+  - id: nk_not_known
+    criterion: new_knowledge
+    weight: 2
+    phrases: ["not yet known", "not known", "nobody knows", "has not been done", "never been done", "not been shown", "nicht bekannt", "noch nicht bekannt", "noch nie"]
+  - id: nk_new_thing
+    criterion: new_knowledge
+    weight: 1
+    phrases: ["new method", "new approach", "new algorithm", "new technique", "new process", "new material", "new principle", "new technology", "neues verfahren", "neuer ansatz", "neuer algorithmus", "neue methode"]
+  - id: nk_knowledge
+    criterion: new_knowledge
+    weight: 1
+    phrases: ["new knowledge", "advance knowledge", "scientific", "technological advance", "wissenschaftlich", "neue erkenntnis"]
+  - id: nk_first
+    criterion: new_knowledge
+    weight: 1
+    phrases: ["first of its kind", "for the first time", "erstmals", "zum ersten mal"]
+
+  # ---- technical uncertainty -----------------------------------------------------------------
+  - id: un_nobody_knows
+    criterion: uncertainty
+    weight: 2
+    phrases: ["nobody knows", "no one knows", "not yet known", "not known", "noch nicht bekannt", "nicht bekannt", "niemand weiß"]
+  - id: un_uncertain
+    criterion: uncertainty
+    weight: 2
+    phrases: ["uncertain", "ungewiss", "unsicher", "unpredictable", "nicht vorhersehbar", "cannot be predicted"]
+  - id: un_risk
+    criterion: uncertainty
+    weight: 2
+    phrases: ["risk of failure", "technical risk", "may not work", "might not work", "could fail", "no guarantee", "technisches risiko", "scheitern", "keine garantie"]
+  - id: un_unclear
+    criterion: uncertainty
+    weight: 1
+    phrases: ["unclear", "unknown", "open question", "not sure whether", "unklar", "unbekannt", "offene frage"]
+  - id: un_feasibility
+    criterion: uncertainty
+    weight: 1
+    phrases: ["feasib", "machbarkeit", "trade-off", "limits of", "grenzen des"]
+  - id: un_challenge
+    criterion: uncertainty
+    weight: 1
+    phrases: ["technical challenge", "technical problem", "technische herausforderung", "technisches problem", "bottleneck"]
+
+  # ---- systematic approach -------------------------------------------------------------------
+  - id: sy_experiment
+    criterion: systematic
+    weight: 2
+    phrases: ["experiment", "versuchs", "prüfstand", "test rig", "test bench", "testbed", "test series", "testreihe", "messreihe"]
+  - id: sy_hypothesis
+    criterion: systematic
+    weight: 2
+    phrases: ["hypothes"]
+  - id: sy_plan
+    criterion: systematic
+    weight: 2
+    phrases: ["systematic", "systematisch", "work package", "arbeitspaket", "test plan", "testplan"]
+  - id: sy_proof
+    criterion: systematic
+    weight: 1
+    phrases: ["proof of concept", "pilotanlage", "laboratory", "laborversuch"]
+  - id: sy_testing
+    criterion: systematic
+    weight: 1
+    phrases: ["testing", "tested", "prototype", "prototyp", "simulation", "measurement", "messung", "benchmark", "trial", "validat", "validier", "evaluat", "iterat", "erprobung", "compar"]
+  - id: sy_documented
+    criterion: systematic
+    weight: 1
+    phrases: ["documented", "dokumentiert", "milestone", "meilenstein"]
+
+  # ---- routine work (pulls the other way) ----------------------------------------------------
+  - id: ro_redesign
+    criterion: routine
+    weight: 2
+    phrases: ["redesign", "relaunch", "rebrand", "neugestaltung", "umgestaltung"]
+  - id: ro_migration
+    criterion: routine
+    weight: 2
+    phrases: ["migrat", "upgrade", "umstellung"]
+  - id: ro_standard
+    criterion: routine
+    weight: 2
+    phrases: ["off the shelf", "standard software", "standard solution", "standardsoftware", "von der stange", "existing product", "standard implementation", "standard method", "standard library", "bestehende software", "bestehende lösung", "standardlösung", "standardverfahren", "commercial software"]
+  - id: ro_known
+    criterion: routine
+    weight: 2
+    phrases: ["we have done this before", "we know how", "well known", "bekanntes verfahren", "bewährt", "routine", "best practice"]
+  - id: ro_cosmetic
+    criterion: routine
+    weight: 1
+    phrases: ["logo", "branding", "mobile layout", "look and feel", "wordpress", "template", "vorlage", "webseite", "website"]
+  - id: ro_config
+    criterion: routine
+    weight: 1
+    phrases: ["configur", "customis", "customiz", "konfigur", "anpassung", "maintenance", "wartung", "bugfix", "bug fix", "rollout", "roll-out"]

@@ -1,0 +1,19 @@
+{
+  "confirm_low_eligibility": true,
+  "intake": {
+    "company_name": "Beispiel Werbetechnik GmbH",
+    "company_description": "Signs and print advertising for local businesses.",
+    "employees": 12,
+    "annual_revenue": "1800000",
+    "registered_in_germany": true,
+    "project_title": "Company website redesign",
+    "problem": "Our website looks outdated and loads slowly. We want a redesign with a better mobile layout and a new logo.",
+    "uncertainty": "We know how to do this. There is no technical risk.",
+    "novelty": "Nothing new technically. It will look more modern.",
+    "approach": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+    "project_start_year": 2026,
+    "team_headcount": 2,
+    "time_share_percent": 20,
+    "years": [{ "year": 2026, "personnel": "9000", "contractors": "15000", "depreciation": "0" }]
+  }
+}

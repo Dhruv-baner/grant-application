@@ -1,0 +1,12 @@
+{
+  "name": "Real R&D in plain words (known weakness)",
+  "why": "Genuine research described without jargon. The rule screen under-scores it, because it only sees words.",
+  "truth": "likely_rd",
+  "request": {
+    "registered_in_germany": true,
+    "problem": "We are building a robot gripper that can pick up soft fruit without bruising it.",
+    "uncertainty": "We do not know how to sense how hard the fruit is being squeezed using only the gripper's own motor current.",
+    "novelty": "Existing grippers need extra pressure sensors in the fingers, which are too fragile for daily use.",
+    "approach": "We build small gripper models, squeeze hundreds of fruits and record what happens each time."
+  }
+}
