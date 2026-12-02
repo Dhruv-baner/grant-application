@@ -1,6 +1,6 @@
 # Grant application assistant
 
-A tool that turns a client enquiry into a first draft of a BSFZ application for the German R&D tax credit (Forschungszulage). The consultant reviews and signs off every draft.
+A tool that turns a client enquiry into a first draft of a BSFZ application for the German R&D tax credit (Forschungszulage).
 
 > Disclosure: <!-- TODO: one line here if you have built a very similar challenge before, as the brief asks -->
 
