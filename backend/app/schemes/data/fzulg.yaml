@@ -1,0 +1,26 @@
+id: fzulg
+name: Forschungszulage (FZulG)
+country: Germany
+summary: German tax credit for research and development costs.
+status_note: >-
+  These are the simplified 2026 rules from the Ignite brief, used for every claim year. Earlier years used other figures,
+  the full SME test also looks at the balance sheet and at linked companies, and projects started in 2026 or later get an
+  extra 20% for overheads. None of that is modelled.
+facts:
+  - { key: Kind of benefit, value: "Tax credit for research and development costs.", source: brief }
+  - { key: Rate, value: "25% of eligible costs, or 35% for an SME. Here an SME has fewer than 250 employees and revenue of EUR 50 million or less.", source: brief }
+  - { key: Limit, value: "Eligible costs count up to EUR 12 million per year.", source: brief }
+  - { key: Eligible costs, value: "R&D personnel costs, 70% of contractor costs for R&D, and depreciation on equipment used only for the project.", source: brief }
+  - { key: Who decides, value: "The BSFZ certifies that the project is R&D. The Finanzamt (tax office) then grants the credit.", source: brief }
+  - { key: How to apply, value: "Apply to the BSFZ first, then take the certificate to the Finanzamt and file for the credit.", source: brief }
+  - { key: Timing, value: "A claim can go back up to 4 years.", source: brief }
+criteria:
+  - The company is registered in Germany.
+  - The project aims at new knowledge, has an uncertain technical outcome and follows a planned, systematic approach.
+  - Routine work, standard implementation and pure purchases of existing products do not count.
+to_verify:
+  - Whether the company is really an SME. The full test looks at the balance sheet and at linked companies.
+  - Whether contractor work is itself R&D.
+  - Whether equipment is used only for the project.
+sources:
+  - { id: brief, kind: brief, title: "Ignite FDE technical challenge, Track B", url: null, checked: 2026-12-02 }
