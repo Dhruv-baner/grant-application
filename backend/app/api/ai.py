@@ -1,11 +1,13 @@
 import logging
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from ..ai import budget
 from ..ai.client import LLM, get_llm, require_llm
 from ..ai.combine import FinalEligibility, combine
 from ..ai.critic import critique
@@ -44,7 +46,7 @@ class AiReviewOut(BaseModel):
 
 
 def _ai_http(err: AIError) -> HTTPException:
-    status = {"ai_unavailable": 503, "ai_failed": 502, "ai_rejected": 502}.get(err.code, 502)
+    status = {"ai_unavailable": 503, "ai_failed": 502, "ai_rejected": 502, "ai_limit": 429}.get(err.code, 502)
     return HTTPException(status, {"code": err.code, "message": err.message, "reasons": err.reasons})
 
 
@@ -55,6 +57,29 @@ def _guard_ai(fn):
         raise _ai_http(err)
     except HTTPException:
         raise
+
+
+@contextmanager
+def metered(session: Session, llm, needed: int):
+    """Checks the day's allowance first, counts every call made inside the block, and records them even if the block fails."""
+    _guard_ai(lambda: budget.check(session, needed))
+    counting = budget.CountingLLM(llm)
+    try:
+        yield counting
+    finally:
+        budget.record(session, counting.calls)
+
+
+class UsageOut(BaseModel):
+    used: int
+    limit: int
+    unlimited: bool
+
+
+@router.get("/ai/usage", response_model=UsageOut)
+def usage(session: Session = Depends(get_session)):
+    """How many AI calls have been made today (UTC), and the daily limit."""
+    return UsageOut(used=budget.used(session), limit=budget.limit(), unlimited=budget.limit() == 0)
 
 
 def _out(row) -> AiReviewOut:
@@ -85,45 +110,48 @@ def check(enquiry_id: int, version: Optional[int] = Query(default=None, ge=1), s
     rules = EligibilityResult.model_validate(chosen.eligibility_result)
     settings = get_settings()
 
-    skip_judge = rules.gate.germany == "fail"        # a plain fact the AI cannot change: do not pay for the call
-    with ThreadPoolExecutor(max_workers=2) as pool:
-        jf = None if skip_judge else pool.submit(judge, llm, intake, rules.gate)
-        cf = pool.submit(critique, llm, draft)
-        results, errors, failures = {}, [], []
-        for name, fut in (("judge", jf), ("critic", cf)):
-            if fut is None:
-                continue
-            try:
-                results[name] = fut.result()
-            except AIError as err:
-                failures.append(err)
-                detail = f" ({'; '.join(err.reasons[:2])})" if err.reasons else ""
-                errors.append(f"{'R&D check' if name == 'judge' else 'Reviewer'}: {err.message}{detail}")
-            except Exception:                                    # a bug must not look like an AI answer
-                log.exception("unexpected error in AI task %s", name)
-                failures.append(AIFailed("Something went wrong inside the AI step. See the backend log."))
-                errors.append(f"{name}: something went wrong inside the AI step.")
+    with metered(session, llm, 2) as llm:
+        skip_judge = rules.gate.germany == "fail"        # a plain fact the AI cannot change: do not pay for the call
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            jf = None if skip_judge else pool.submit(judge, llm, intake, rules.gate)
+            cf = pool.submit(critique, llm, draft)
+            results, errors, failures = {}, [], []
+            for name, fut in (("judge", jf), ("critic", cf)):
+                if fut is None:
+                    continue
+                try:
+                    results[name] = fut.result()
+                except AIError as err:
+                    failures.append(err)
+                    detail = f" ({'; '.join(err.reasons[:2])})" if err.reasons else ""
+                    errors.append(f"{'R&D check' if name == 'judge' else 'Reviewer'}: {err.message}{detail}")
+                except Exception:                                    # a bug must not look like an AI answer
+                    log.exception("unexpected error in AI task %s", name)
+                    failures.append(AIFailed("Something went wrong inside the AI step. See the backend log."))
+                    errors.append(f"{name}: something went wrong inside the AI step.")
 
-    attempted = (0 if skip_judge else 1) + 1
-    if len(failures) == attempted:                           # nothing worked: say why, save nothing
-        raise _ai_http(failures[0])
+        attempted = (0 if skip_judge else 1) + 1
+        if len(failures) == attempted:                           # nothing worked: say why, save nothing
+            raise _ai_http(failures[0])
 
-    judged = results.get("judge")
-    combined = combine(rules, judged.result if judged else None,
-                       ai_error=next((e for e in errors if e.startswith("R&D check")), None))
-    critic = results.get("critic")
-    out = {
-        "version": chosen.version,
-        "models": {t: settings.model_for(t) for t in ("judge", "critic")},
-        "final": combined.model_dump(mode="json"), "rules": rules.model_dump(mode="json"),
-        "ai": judged.result.model_dump(mode="json") if judged else None,
-        "questions": judged.questions if judged else [],
-        "critic": {"overall": critic.overall, "points": critic.points} if critic else None,
-        "errors": errors,
-    }
-    row = repo.save_ai_review(session, enquiry, chosen.version, out, basis=combined.basis, errors=len(errors),
-                              models=out["models"])
-    return _out(row)
+        judged = results.get("judge")
+        combined = combine(rules, judged.result if judged else None,
+                           ai_error=next((e for e in errors if e.startswith("R&D check")), None))
+        critic = results.get("critic")
+        out = {
+            "version": chosen.version,
+            "models": {t: settings.model_for(t) for t in ("judge", "critic")},
+            "final": combined.model_dump(mode="json"), "rules": rules.model_dump(mode="json"),
+            "ai": judged.result.model_dump(mode="json") if judged else None,
+            "questions": judged.questions if judged else [],
+            "critic": {"overall": critic.overall, "points": critic.points} if critic else None,
+            "errors": errors,
+        }
+        row = repo.save_ai_review(session, enquiry, chosen.version, out, basis=combined.basis, errors=len(errors),
+                                  models=out["models"])
+        return _out(row)
+
+
 
 
 def _latest_english(session: Session, enquiry_id: int):
@@ -141,7 +169,8 @@ def ai_rewrite(enquiry_id: int, session: Session = Depends(get_session), llm: Op
     enquiry, current, intake, draft = _latest_english(session, enquiry_id)
     if draft.language != "en":
         raise HTTPException(409, "The rewrite works on the English draft. Open an English version and rewrite that.")
-    new = _guard_ai(lambda: rewrite(llm, intake, draft))
+    with metered(session, llm, 1) as llm:
+        new = _guard_ai(lambda: rewrite(llm, intake, draft))
     _guard(lambda: repo.add_ai_version(session, enquiry.id, new, f"AI rewrite of version {current.version}",
                                        "ai_rewrite", model=get_settings().model_for("writer")))
     return _detail(repo.get(session, enquiry.id))
@@ -155,7 +184,8 @@ def ai_translate(enquiry_id: int, session: Session = Depends(get_session), llm: 
     if draft.language == "de":
         raise HTTPException(409, "The latest version is already German. Open an English version to translate it again.")
     calc = CalcResult.model_validate(current.cost_result)
-    result = _guard_ai(lambda: translate_draft(llm, draft, intake, calc))
+    with metered(session, llm, 2) as llm:
+        result = _guard_ai(lambda: translate_draft(llm, draft, intake, calc))
     _guard(lambda: repo.add_ai_version(session, enquiry.id, result.draft, f"German translation of version {current.version}",
                                        "ai_translate", model=get_settings().model_for("translate"),
                                        back_translation=bool(result.draft.back_translation)))

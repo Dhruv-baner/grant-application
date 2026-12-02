@@ -23,15 +23,16 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="Grant application assistant", version=__version__, lifespan=lifespan)
 
-# The browser must be allowed to call the API from the frontend. Local addresses work on any port,
-# so the UI still connects if port 3000 is busy or you open it as 127.0.0.1.
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=[get_settings().frontend_origin],
-    allow_origin_regex=r"^http://(localhost|127\.0\.0\.1)(:\d+)?$",
-    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
-    allow_headers=["*"],
-)
+def cors_settings(settings) -> dict:
+    """Which websites may call the API from a browser. On a laptop any local address works, so the UI still connects if
+    port 3000 is busy. When hosted, only the addresses listed in FRONTEND_ORIGIN are allowed."""
+    cfg = dict(allow_origins=list(settings.frontend_origins), allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["*"])
+    if not settings.hosted:
+        cfg["allow_origin_regex"] = r"^http://(localhost|127\.0\.0\.1)(:\d+)?$"
+    return cfg
+
+
+app.add_middleware(CORSMiddleware, **cors_settings(get_settings()))
 
 
 app.include_router(calculate_router)

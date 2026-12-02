@@ -26,10 +26,17 @@ class Settings:
     ai_timeout_seconds: float = 90.0
     ai_task_models: tuple = ()          # ((task, model), ...) overrides from the environment
     ai_search_tool: str = "web_search_20250305"
+    app_env: str = "local"                      # "local" on a laptop, "production" when hosted
+    ai_daily_call_limit: int = 150              # 0 means no limit. Protects the key if a public link is shared
+    frontend_origins: tuple = ("http://localhost:3000",)
 
     def model_for(self, task: str) -> str:
         """One model per task. Each can be changed in .env without touching code (see .env.example)."""
         return dict(self.ai_task_models).get(task, self.ai_model)
+
+    @property
+    def hosted(self) -> bool:
+        return self.app_env != "local"
 
     @property
     def ai_enabled(self) -> bool:
@@ -40,6 +47,20 @@ def _seconds(raw: str, default: float) -> float:
     try:
         value = float(raw)
         return value if 5 <= value <= 600 else default
+    except ValueError:
+        return default
+
+
+def _origins(raw: str) -> tuple:
+    """One or more web addresses, separated by commas. A trailing slash is removed, because browsers send none."""
+    found = tuple(o.strip().rstrip("/") for o in raw.split(",") if o.strip())
+    return found or ("http://localhost:3000",)
+
+
+def _limit(raw: str, default: int) -> int:
+    try:
+        value = int(raw)
+        return value if 0 <= value <= 100_000 else default
     except ValueError:
         return default
 
@@ -55,4 +76,7 @@ def get_settings() -> Settings:
         ai_timeout_seconds=_seconds(os.environ.get("AI_TIMEOUT_SECONDS", ""), 90.0),
         ai_task_models=overrides,
         ai_search_tool=os.environ.get("AI_SEARCH_TOOL", "").strip() or "web_search_20250305",
+        app_env=os.environ.get("APP_ENV", "").strip().lower() or "local",
+        ai_daily_call_limit=_limit(os.environ.get("AI_DAILY_CALL_LIMIT", ""), 150),
+        frontend_origins=_origins(os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")),
     )

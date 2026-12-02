@@ -213,12 +213,35 @@ def test_a_run_can_be_saved_and_replayed_and_is_labelled_as_a_replay(client, res
     assert client.get("/api/research/examples").json() == []
     assert client.post(f"/api/enquiries/{a}/research/save-example", json={"name": "demo-run"}).json() == {"saved": "demo-run"}
     assert client.get("/api/research/examples").json() == ["demo-run"]
-    saved = json.loads((examples / "demo-run.json").read_text())
-    assert saved["cached"] is True and saved["captured_at"] and saved["saved_as"] == "demo-run"
+    assert list(examples.iterdir()) == []                                  # saved in the database: no file is written
 
     d = client.post(f"/api/enquiries/{b}/research/replay", json={"name": "demo-run"}).json()
     assert d["cached"] is True and d["saved_as"] == "demo-run" and len(d["findings"]) == 3
     assert "research_replay" in [x["action"] for x in client.get(f"/api/enquiries/{b}/audit").json()]
+
+
+def test_saving_under_the_same_name_replaces_the_example(client, research, examples):
+    a = create(client)
+    research(FakeResearcher())
+    run(client, a)
+    client.post(f"/api/enquiries/{a}/research/save-example", json={"name": "demo"})
+    research(FakeResearcher(blocks=[search("q"), results(URL_A), text("[NONE] Nothing found.")]))
+    run(client, a)
+    assert client.post(f"/api/enquiries/{a}/research/save-example", json={"name": "demo"}).status_code == 200
+    assert client.get("/api/research/examples").json() == ["demo"]
+    assert [f["tag"] for f in client.post(f"/api/enquiries/{a}/research/replay", json={"name": "demo"}).json()["findings"]] == ["NONE"]
+
+
+def test_an_example_shipped_with_the_code_can_be_replayed_too(client, research, examples):
+    a = create(client)
+    research(FakeResearcher())
+    payload = run(client, a).json()
+    (examples / "shipped.json").write_text(json.dumps({"company": "X GmbH", "website": None, "model": "m", "searches": 1, "queries": [],
+                                                       "findings": [{k: v for k, v in f.items() if k not in ("index", "decision")} for f in payload["findings"] if f["tag"] == "GERMANY"], "dropped": 0,
+                                                       "errors": [], "cached": True, "saved_as": "shipped"}))
+    assert "shipped" in client.get("/api/research/examples").json()
+    d = client.post(f"/api/enquiries/{a}/research/replay", json={"name": "shipped"}).json()
+    assert d["cached"] is True and [f["tag"] for f in d["findings"]] == ["GERMANY"]
 
 
 def test_nothing_to_save_and_a_replay_cannot_be_saved_again(client, research, examples):

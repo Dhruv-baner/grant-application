@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
 from typing import Optional
 
-from sqlalchemy import JSON, DateTime, ForeignKey, Integer, String, UniqueConstraint
+from datetime import date
+
+from sqlalchemy import JSON, Date, DateTime, ForeignKey, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
@@ -86,3 +88,20 @@ class ResearchDecision(Base):
     finding_index: Mapped[int] = mapped_column(Integer)
     decision: Mapped[str] = mapped_column(String(12))
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+
+
+class AiUsage(Base):
+    """AI calls made per day (UTC), for the daily cap."""
+    __tablename__ = "ai_usage"
+
+    day: Mapped[date] = mapped_column(Date, primary_key=True)
+    calls: Mapped[int] = mapped_column(Integer, default=0)
+
+
+class ResearchExample(Base):
+    """A saved real research run that can be replayed. In the database, so it survives on a host with no writable disk."""
+    __tablename__ = "research_examples"
+
+    name: Mapped[str] = mapped_column(String(40), primary_key=True)
+    payload: Mapped[dict] = mapped_column(JSON)
+    saved_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
