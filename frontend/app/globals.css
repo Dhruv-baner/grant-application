@@ -2,7 +2,24 @@
 @tailwind components;
 @tailwind utilities;
 
-html { background: #F4F6F7; color: #12202B; }
-body { font-family: "Schibsted Grotesk Variable", system-ui, sans-serif; }
-:focus-visible { outline: 2px solid #0B6E5F; outline-offset: 2px; }
+html { background: #FFFFFF; color: #1B1F24; }
+body { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 14px; line-height: 20px; }
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: #FBF0CF; }
+:focus-visible { outline: 2px solid #1F3FBF; outline-offset: 2px; }
+mark { background: #FBF0CF; color: #1B1F24; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center rounded-sm bg-accent px-4 py-2 text-sm font-medium text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40; }
+  .btn-quiet { @apply inline-flex items-center justify-center rounded-sm border border-line bg-white px-4 py-2 text-sm font-medium text-ink hover:border-muted disabled:cursor-not-allowed disabled:text-muted disabled:opacity-60; }
+  .link { @apply text-sm font-medium text-accent underline-offset-4 hover:underline disabled:cursor-not-allowed disabled:text-muted disabled:no-underline; }
+  .input { @apply w-full rounded-sm border border-line bg-white px-2 py-2 text-sm text-ink placeholder:text-muted hover:border-muted; }
+  .input-error { @apply border-bad; }
+  .label { @apply block text-sm font-medium text-ink; }
+  .hint { @apply mt-1 text-xs text-muted; }
+  .err { @apply mt-1 text-xs font-medium text-bad; }
+  .rule { @apply border-t border-line; }
+  .h-section { @apply text-base font-semibold; }
+}
+
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

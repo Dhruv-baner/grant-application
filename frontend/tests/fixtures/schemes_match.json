@@ -1,0 +1,149 @@
+{
+  "matches": [
+    {
+      "scheme_id": "fzulg",
+      "name": "Forschungszulage (FZulG)",
+      "verdict": "likely_fit",
+      "reasons": [
+        "R&D check: Confirmed by rules and AI: Clear R&D: an open technical question tested on a rig.",
+        "New knowledge: covered.",
+        "Technical uncertainty: covered.",
+        "Systematic approach: covered.",
+        "Counted as an SME (35%) on the form: 85 employees, revenue EUR 14,000,000."
+      ],
+      "open_questions": [
+        "A source says about 310 employees. Confirm the headcount, because 250 or more means no SME rate."
+      ],
+      "to_verify": [
+        "Whether the company is really an SME. The full test looks at the balance sheet and at linked companies.",
+        "Whether contractor work is itself R&D.",
+        "Whether equipment is used only for the project."
+      ],
+      "status_note": "These are the simplified 2026 rules from the Ignite brief, used for every claim year. Earlier years used other figures, the full SME test also looks at the balance sheet and at linked companies, and projects started in 2026 or later get an extra 20% for overheads. None of that is modelled."
+    },
+    {
+      "scheme_id": "wbso",
+      "name": "WBSO (Netherlands)",
+      "verdict": "needs_info",
+      "reasons": [
+        "Not known whether the company has employees on a Dutch payroll."
+      ],
+      "open_questions": [
+        "Does the company have employees, or a subsidiary, in the Netherlands?"
+      ],
+      "to_verify": [
+        "Whether the company has employees on a Dutch payroll. The benefit is a reduction of Dutch payroll tax, so it helps only a company that pays it.",
+        "Whether the project meets the Dutch definition of S&O. CBS and RVO describe deliberate differences from R&D.",
+        "The current parameters on the RVO page. They are set each year and are final only after parliamentary approval."
+      ],
+      "status_note": "Indicative. The figures were read from RVO and CBS pages on 2 December 2026. RVO says the conditions and parameters are final only once the Eerste Kamer has approved them. Check the RVO page before quoting any number to a client."
+    }
+  ],
+  "comparison": {
+    "schemes": [
+      {
+        "id": "fzulg",
+        "name": "Forschungszulage (FZulG)"
+      },
+      {
+        "id": "wbso",
+        "name": "WBSO (Netherlands)"
+      }
+    ],
+    "rows": [
+      {
+        "aspect": "Kind of benefit",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "Tax credit for research and development costs.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "A reduction of the payroll tax and social security contributions an employer pays on R&D wages. It is not a refund of a share of costs.",
+            "source": "cbs"
+          }
+        ]
+      },
+      {
+        "aspect": "Rate",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "25% of eligible costs, or 35% for an SME. Here an SME has fewer than 250 employees and revenue of EUR 50 million or less.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "2026 and 2027: 36% on the first bracket and 16% above it. Starters: 50% on the first bracket.",
+            "source": "rvo_wbso"
+          }
+        ]
+      },
+      {
+        "aspect": "Limit",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "Eligible costs count up to EUR 12 million per year.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "The first bracket runs up to EUR 391,020 of R&D base in 2026 and 2027. The flat hourly wage is EUR 29 in 2026 and rises to EUR 33 in 2027.",
+            "source": "rvo_wbso"
+          }
+        ]
+      },
+      {
+        "aspect": "Who decides",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "The BSFZ certifies that the project is R&D. The Finanzamt (tax office) then grants the credit.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "RVO, the Dutch enterprise agency, assesses the application.",
+            "source": "rvo_wbso"
+          }
+        ]
+      },
+      {
+        "aspect": "How to apply",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "Apply to the BSFZ first, then take the certificate to the Finanzamt and file for the credit.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "Apply to RVO online. Logging in needs eHerkenning at level 3 or higher.",
+            "source": "rvo_portal"
+          }
+        ]
+      },
+      {
+        "aspect": "Timing",
+        "cells": [
+          {
+            "scheme": "fzulg",
+            "value": "A claim can go back up to 4 years.",
+            "source": "brief"
+          },
+          {
+            "scheme": "wbso",
+            "value": "For a period that starts on 1 January, apply from the opening of the RVO portal, usually the first week of November, until 20 December of the year before.",
+            "source": "cbs"
+          }
+        ]
+      }
+    ]
+  },
+  "netherlands": null,
+  "netherlands_from": "unknown",
+  "final_basis": "ai"
+}

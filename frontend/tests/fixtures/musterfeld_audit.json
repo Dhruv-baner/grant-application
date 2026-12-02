@@ -1,0 +1,66 @@
+[
+  {
+    "at": "2026-12-02T12:24:03.657589+00:00",
+    "actor": "local user (no login yet)",
+    "action": "created",
+    "detail": {
+      "company": "Musterfeld Sensorik GmbH"
+    }
+  },
+  {
+    "at": "2026-12-02T12:24:03.663245+00:00",
+    "actor": "local user (no login yet)",
+    "action": "draft_generated",
+    "detail": {
+      "version": 1,
+      "source": "template"
+    }
+  },
+  {
+    "at": "2026-12-02T12:24:03.737554+00:00",
+    "actor": "local user (no login yet)",
+    "action": "ai_check",
+    "detail": {
+      "version": 1,
+      "basis": "confirmed",
+      "errors": 0,
+      "models": {
+        "judge": "claude-sonnet-5-5",
+        "critic": "claude-sonnet-5-5"
+      }
+    }
+  },
+  {
+    "at": "2026-12-02T12:24:03.768656+00:00",
+    "actor": "local user (no login yet)",
+    "action": "research_run",
+    "detail": {
+      "run": 1,
+      "findings": 3,
+      "searches": 2,
+      "cached": false
+    }
+  },
+  {
+    "at": "2026-12-02T12:24:03.784521+00:00",
+    "actor": "local user (no login yet)",
+    "action": "research_decision",
+    "detail": {
+      "run": 1,
+      "finding": 1,
+      "decision": "accepted"
+    }
+  },
+  {
+    "at": "2026-12-02T12:24:03.869734+00:00",
+    "actor": "local user (no login yet)",
+    "action": "draft_edited",
+    "detail": {
+      "version": 2,
+      "sections": [
+        "summary"
+      ],
+      "title": null
+    }
+  }
+]

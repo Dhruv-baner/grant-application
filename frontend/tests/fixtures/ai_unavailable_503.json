@@ -1,0 +1,7 @@
+{
+  "detail": {
+    "code": "ai_unavailable",
+    "message": "AI is off. Add ANTHROPIC_API_KEY to .env and restart the backend.",
+    "reasons": []
+  }
+}

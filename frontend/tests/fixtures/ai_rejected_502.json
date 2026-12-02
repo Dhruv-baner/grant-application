@@ -1,0 +1,9 @@
+{
+  "detail": {
+    "code": "ai_rejected",
+    "message": "The AI's answer failed our safety checks twice, so it was discarded.",
+    "reasons": [
+      "summary: numbers that are not in the client's text: ['2031', '4200']. Remove them."
+    ]
+  }
+}

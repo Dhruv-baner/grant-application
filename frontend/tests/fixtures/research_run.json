@@ -1,0 +1,66 @@
+{
+  "id": 1,
+  "created_at": "2026-12-02T12:24:03.767699+00:00",
+  "company": "Musterfeld Sensorik GmbH",
+  "website": "https://www.musterfeld.example",
+  "model": "claude-sonnet-5-5",
+  "searches": 2,
+  "queries": [
+    "Musterfeld Sensorik GmbH Augsburg"
+  ],
+  "findings": [
+    {
+      "tag": "GERMANY",
+      "value": null,
+      "claim": "Musterfeld Sensorik GmbH is based in Augsburg.",
+      "sources": [
+        {
+          "url": "https://www.musterfeld.example/ueber-uns",
+          "title": "Title",
+          "cited_text": "Musterfeld Sensorik GmbH, Augsburg"
+        }
+      ],
+      "index": 0,
+      "decision": "undecided"
+    },
+    {
+      "tag": "EMPLOYEES",
+      "value": "310",
+      "claim": "The company says it has 310 employees.",
+      "sources": [
+        {
+          "url": "https://www.musterfeld.example/ueber-uns",
+          "title": "Title",
+          "cited_text": "Wir beschäftigen 310 Mitarbeiter"
+        }
+      ],
+      "index": 1,
+      "decision": "accepted"
+    },
+    {
+      "tag": "RD",
+      "value": null,
+      "claim": "It holds a patent on bearing monitoring.",
+      "sources": [
+        {
+          "url": "https://register.example/hrb/12345",
+          "title": "Title",
+          "cited_text": "Patent DE 10 2020 123 456, Lagerüberwachung"
+        }
+      ],
+      "index": 2,
+      "decision": "undecided"
+    }
+  ],
+  "flags": [
+    {
+      "code": "SIZE_SME",
+      "severity": "check",
+      "message": "A source says about 310 employees, but the form says 85. At 250 or more the company is not an SME, and the rate falls from 35% to 25%."
+    }
+  ],
+  "errors": [],
+  "dropped": 0,
+  "cached": false,
+  "saved_as": null
+}

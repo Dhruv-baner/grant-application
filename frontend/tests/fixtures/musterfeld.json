@@ -1,0 +1,281 @@
+{
+  "id": 1,
+  "status": "drafted",
+  "created_at": "2026-12-02T12:24:03.656098+00:00",
+  "updated_at": "2026-12-02T12:24:03.868168+00:00",
+  "version": 2,
+  "source": "consultant",
+  "intake": {
+    "company_name": "Musterfeld Sensorik GmbH",
+    "company_description": "Makes vibration sensors for industrial pumps. Based in Augsburg.",
+    "employees": 85,
+    "annual_revenue": "14000000",
+    "registered_in_germany": true,
+    "project_title": "Battery-powered early-warning sensor for pump bearing damage",
+    "problem": "Warn of bearing damage in an industrial pump weeks before it fails, using a vibration sensor that runs on a small battery-powered chip.",
+    "uncertainty": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+    "novelty": "An early-warning sensor for pump bearings that works within the limited computing power of a small battery-powered chip. This is not known to be possible today.",
+    "approach": "Three signal-processing methods are being tested on a test rig. A university lab runs part of the signal-processing research.",
+    "project_start_year": 2025,
+    "team_headcount": 4,
+    "time_share_percent": 60.0,
+    "years": [
+      {
+        "year": 2026,
+        "personnel": "280000",
+        "contractors": "50000",
+        "depreciation": "20000"
+      }
+    ]
+  },
+  "draft": {
+    "source": "consultant",
+    "language": "en",
+    "title": "Battery-powered early-warning sensor for pump bearing damage",
+    "title_is_placeholder": false,
+    "sections": [
+      {
+        "id": "summary",
+        "heading": "Project summary",
+        "text": "Edited by a consultant.",
+        "bullets": [],
+        "rating": {
+          "level": "strong",
+          "reason": "Problem and company are described in enough detail."
+        },
+        "placeholders": [],
+        "edited": true
+      },
+      {
+        "id": "uncertainty",
+        "heading": "Statement of technical uncertainty",
+        "text": "Open technical question: Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.\n\nWhat is new: An early-warning sensor for pump bearings that works within the limited computing power of a small battery-powered chip. This is not known to be possible today.",
+        "bullets": [],
+        "rating": {
+          "level": "strong",
+          "reason": "Technical uncertainty is covered, new knowledge is covered. This checks for signals in the text, not whether the case is convincing."
+        },
+        "placeholders": [],
+        "edited": false
+      },
+      {
+        "id": "activities",
+        "heading": "Qualifying R&D activities",
+        "text": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "bullets": [
+          "Three signal-processing methods are being tested on a test rig.",
+          "A university lab runs part of the signal-processing research.",
+          "Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
+        ],
+        "rating": {
+          "level": "strong",
+          "reason": "A systematic approach is shown in the text (experiments, tests or a plan)."
+        },
+        "placeholders": [
+          "[Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
+        ],
+        "edited": false
+      }
+    ],
+    "costs": {
+      "id": "costs",
+      "heading": "Estimated eligible costs and indicative tax credit",
+      "text": "Indicative figures for claim year(s) 2026. Personnel costs are used as given, contractor costs count at 70%, and the cap is EUR 12,000,000 eligible costs per year.\n\nSME: 85 employees (fewer than 250) and revenue EUR 14,000,000.00 (at most EUR 50,000,000.00). Credit rate: 35%.\n\nTotal eligible costs: EUR 335,000.00. Indicative tax credit: EUR 117,250.00.",
+      "lines": [
+        {
+          "year": 2026,
+          "personnel": "280000.00",
+          "contractors": "50000.00",
+          "contractors_eligible": "35000.00",
+          "depreciation": "20000.00",
+          "eligible": "335000.00",
+          "credit": "117250.00",
+          "cap_applied": false
+        }
+      ],
+      "total_eligible": "335000.00",
+      "total_credit": "117250.00",
+      "rate": "0.35",
+      "rating": {
+        "level": "strong",
+        "reason": "Calculated by the cost engine from the figures given. The figures themselves still need client confirmation."
+      }
+    },
+    "notes": [
+      {
+        "severity": "check",
+        "text": "Personnel costs must already reflect the 60% time share. If the figure is full salaries, the eligible costs are overstated.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "Only 70% of contractor costs count, and the contractor's work must itself be R&D. Confirm what the contractor does.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "Depreciation counts only for equipment used solely for this project. Confirm the equipment is not shared with other work.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "This draft is in English. Check whether the BSFZ application must be filed in German.",
+        "origin": "template"
+      },
+      {
+        "severity": "check",
+        "text": "1 placeholder(s) in [square brackets] must be completed before sending.",
+        "origin": "template"
+      },
+      {
+        "severity": "info",
+        "text": "SME status here uses headcount and revenue only. The full test also looks at the balance sheet and at linked companies.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "info",
+        "text": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "info",
+        "text": "Built from a template using only the client's own words and the cost engine's figures. A consultant must review and sign off before anything is sent.",
+        "origin": "template"
+      }
+    ],
+    "back_translation": {}
+  },
+  "cost": {
+    "rules_version": "2026-simplified",
+    "is_sme": true,
+    "sme_reason": "SME: 85 employees (fewer than 250) and revenue EUR 14,000,000.00 (at most EUR 50,000,000.00).",
+    "rate": "0.35",
+    "years": [
+      {
+        "year": 2026,
+        "personnel": "280000.00",
+        "contractors": "50000.00",
+        "contractors_eligible": "35000.00",
+        "depreciation": "20000.00",
+        "eligible_before_cap": "335000.00",
+        "eligible": "335000.00",
+        "cap_applied": false,
+        "credit": "117250.00"
+      }
+    ],
+    "total_eligible": "335000.00",
+    "total_credit": "117250.00",
+    "flags": [
+      {
+        "code": "SME_FULL_TEST",
+        "severity": "info",
+        "message": "SME status here uses headcount and revenue only. The full test also looks at the balance sheet and at linked companies.",
+        "year": null
+      },
+      {
+        "code": "PERSONNEL_TIME_SHARE",
+        "severity": "check",
+        "message": "Personnel costs must already reflect the 60% time share. If the figure is full salaries, the eligible costs are overstated.",
+        "year": null
+      },
+      {
+        "code": "CONTRACTOR_RD",
+        "severity": "check",
+        "message": "Only 70% of contractor costs count, and the contractor's work must itself be R&D. Confirm what the contractor does.",
+        "year": null
+      },
+      {
+        "code": "DEPRECIATION_EXCLUSIVE",
+        "severity": "check",
+        "message": "Depreciation counts only for equipment used solely for this project. Confirm the equipment is not shared with other work.",
+        "year": null
+      }
+    ]
+  },
+  "eligibility": {
+    "source": "rules",
+    "verdict": "likely_rd",
+    "headline": "Covers all 3 criteria and shows no strong routine-work signals.",
+    "gate": {
+      "germany": "pass",
+      "message": "Registered in Germany."
+    },
+    "criteria": [
+      {
+        "id": "new_knowledge",
+        "label": "New knowledge",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "nk_not_known",
+            "field": "novelty",
+            "phrase": "not known",
+            "sentence": "This is not known to be possible today.",
+            "negated": false
+          },
+          {
+            "signal_id": "nk_not_known",
+            "field": "uncertainty",
+            "phrase": "Nobody knows",
+            "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "uncertainty",
+        "label": "Technical uncertainty",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "un_nobody_knows",
+            "field": "uncertainty",
+            "phrase": "Nobody knows",
+            "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+            "negated": false
+          },
+          {
+            "signal_id": "un_nobody_knows",
+            "field": "novelty",
+            "phrase": "not known",
+            "sentence": "This is not known to be possible today.",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "systematic",
+        "label": "Systematic approach",
+        "status": "covered",
+        "score": 3.0,
+        "evidence": [
+          {
+            "signal_id": "sy_experiment",
+            "field": "approach",
+            "phrase": "test rig",
+            "sentence": "Three signal-processing methods are being tested on a test rig.",
+            "negated": false
+          },
+          {
+            "signal_id": "sy_testing",
+            "field": "approach",
+            "phrase": "tested",
+            "sentence": "Three signal-processing methods are being tested on a test rig.",
+            "negated": false
+          }
+        ],
+        "question": null
+      }
+    ],
+    "routine_signals": [],
+    "routine_score": 0.0,
+    "negated": [],
+    "requires_confirmation": false,
+    "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+    "config_version": "1"
+  }
+}

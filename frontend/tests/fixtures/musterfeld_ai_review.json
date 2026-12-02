@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "created_at": "2026-12-02T12:24:03.737306+00:00",
+  "models": {
+    "judge": "claude-sonnet-5-5",
+    "critic": "claude-sonnet-5-5"
+  },
+  "final": {
+    "final": {
+      "source": "ai",
+      "verdict": "likely_rd",
+      "headline": "Confirmed by rules and AI: Clear R&D: an open technical question tested on a rig.",
+      "gate": {
+        "germany": "pass",
+        "message": "Registered in Germany."
+      },
+      "criteria": [
+        {
+          "id": "new_knowledge",
+          "label": "New knowledge",
+          "status": "covered",
+          "score": 2.0,
+          "evidence": [
+            {
+              "signal_id": "ai",
+              "field": "novelty",
+              "phrase": "This is not known to be possible today.",
+              "sentence": "This is not known to be possible today.",
+              "negated": false
+            }
+          ],
+          "question": null
+        },
+        {
+          "id": "uncertainty",
+          "label": "Technical uncertainty",
+          "status": "covered",
+          "score": 2.0,
+          "evidence": [
+            {
+              "signal_id": "ai",
+              "field": "uncertainty",
+              "phrase": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise",
+              "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise",
+              "negated": false
+            }
+          ],
+          "question": null
+        },
+        {
+          "id": "systematic",
+          "label": "Systematic approach",
+          "status": "covered",
+          "score": 2.0,
+          "evidence": [
+            {
+              "signal_id": "ai",
+              "field": "approach",
+              "phrase": "Three signal-processing methods are being tested on a test rig.",
+              "sentence": "Three signal-processing methods are being tested on a test rig.",
+              "negated": false
+            }
+          ],
+          "question": null
+        }
+      ],
+      "routine_signals": [],
+      "routine_score": 0.0,
+      "negated": [],
+      "requires_confirmation": false,
+      "caveat": "AI assessment. It can be wrong, so read the quoted evidence. Every quote was checked against the client's own words.",
+      "config_version": "ai-1"
+    },
+    "basis": "confirmed",
+    "explanation": "The rules and the AI both say likely R&D.",
+    "rules_verdict": "likely_rd",
+    "ai_verdict": "likely_rd",
+    "ai_error": null
+  },
+  "rules": {
+    "source": "rules",
+    "verdict": "likely_rd",
+    "headline": "Covers all 3 criteria and shows no strong routine-work signals.",
+    "gate": {
+      "germany": "pass",
+      "message": "Registered in Germany."
+    },
+    "criteria": [
+      {
+        "id": "new_knowledge",
+        "label": "New knowledge",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "nk_not_known",
+            "field": "novelty",
+            "phrase": "not known",
+            "sentence": "This is not known to be possible today.",
+            "negated": false
+          },
+          {
+            "signal_id": "nk_not_known",
+            "field": "uncertainty",
+            "phrase": "Nobody knows",
+            "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "uncertainty",
+        "label": "Technical uncertainty",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "un_nobody_knows",
+            "field": "uncertainty",
+            "phrase": "Nobody knows",
+            "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip.",
+            "negated": false
+          },
+          {
+            "signal_id": "un_nobody_knows",
+            "field": "novelty",
+            "phrase": "not known",
+            "sentence": "This is not known to be possible today.",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "systematic",
+        "label": "Systematic approach",
+        "status": "covered",
+        "score": 3.0,
+        "evidence": [
+          {
+            "signal_id": "sy_experiment",
+            "field": "approach",
+            "phrase": "test rig",
+            "sentence": "Three signal-processing methods are being tested on a test rig.",
+            "negated": false
+          },
+          {
+            "signal_id": "sy_testing",
+            "field": "approach",
+            "phrase": "tested",
+            "sentence": "Three signal-processing methods are being tested on a test rig.",
+            "negated": false
+          }
+        ],
+        "question": null
+      }
+    ],
+    "routine_signals": [],
+    "routine_score": 0.0,
+    "negated": [],
+    "requires_confirmation": false,
+    "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+    "config_version": "1"
+  },
+  "ai": {
+    "source": "ai",
+    "verdict": "likely_rd",
+    "headline": "Clear R&D: an open technical question tested on a rig.",
+    "gate": {
+      "germany": "pass",
+      "message": "Registered in Germany."
+    },
+    "criteria": [
+      {
+        "id": "new_knowledge",
+        "label": "New knowledge",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "ai",
+            "field": "novelty",
+            "phrase": "This is not known to be possible today.",
+            "sentence": "This is not known to be possible today.",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "uncertainty",
+        "label": "Technical uncertainty",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "ai",
+            "field": "uncertainty",
+            "phrase": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise",
+            "sentence": "Nobody knows yet whether the early signal of damage can be told apart from normal pump noise",
+            "negated": false
+          }
+        ],
+        "question": null
+      },
+      {
+        "id": "systematic",
+        "label": "Systematic approach",
+        "status": "covered",
+        "score": 2.0,
+        "evidence": [
+          {
+            "signal_id": "ai",
+            "field": "approach",
+            "phrase": "Three signal-processing methods are being tested on a test rig.",
+            "sentence": "Three signal-processing methods are being tested on a test rig.",
+            "negated": false
+          }
+        ],
+        "question": null
+      }
+    ],
+    "routine_signals": [],
+    "routine_score": 0.0,
+    "negated": [],
+    "requires_confirmation": false,
+    "caveat": "AI assessment. It can be wrong, so read the quoted evidence. Every quote was checked against the client's own words.",
+    "config_version": "ai-1"
+  },
+  "questions": [
+    "What detection accuracy would count as success?",
+    "Which existing sensors were ruled out, and why?"
+  ],
+  "critic": {
+    "overall": "Strong on the open question, thin on how success is measured.",
+    "points": [
+      {
+        "section": "uncertainty",
+        "severity": "major",
+        "quote": "Nobody knows yet whether the early signal of damage",
+        "comment": "Say what detection rate or lead time would count as success."
+      },
+      {
+        "section": "activities",
+        "severity": "minor",
+        "quote": "A university lab runs part of the signal-processing research.",
+        "comment": "Name the lab and what it does."
+      }
+    ]
+  },
+  "errors": []
+}

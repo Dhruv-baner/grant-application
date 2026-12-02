@@ -1,85 +1,85 @@
 "use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { QueueList } from "@/components/QueueList";
+import { ErrorBox, PageTitle, Skeleton } from "@/components/ui";
+import { api } from "@/lib/api";
+import { STATUS_LABEL } from "@/lib/format";
+import { useLoad } from "@/lib/hooks";
+import type { Status } from "@/lib/types";
 
-import { useEffect, useState } from "react";
+type Filter = "all" | Status;
+const FILTERS: Filter[] = ["all", "drafted", "reviewed", "sent"];
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+export default function QueuePage() {
+  const { data, error, loading, reload } = useLoad((s) => api.listEnquiries(s), []);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
+  const [seeding, setSeeding] = useState(false);
+  const [seedError, setSeedError] = useState<string | null>(null);
 
-type Health = { status: string; version: string; database: string; ai_enabled: boolean };
-type State =
-  | { kind: "loading" }
-  | { kind: "ready"; health: Health }
-  | { kind: "error" };
+  const counts = useMemo(() => {
+    const c: Record<Filter, number> = { all: 0, drafted: 0, reviewed: 0, sent: 0 };
+    for (const r of data ?? []) { c.all += 1; c[r.status] += 1; }
+    return c;
+  }, [data]);
 
-function Row({ label, ok, detail }: { label: string; ok: boolean | null; detail: string }) {
-  const dot = ok === null ? "bg-rule" : ok ? "bg-signal" : "bg-flag";
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return (data ?? []).filter((r) => (filter === "all" || r.status === filter) && (!q || r.company_name.toLowerCase().includes(q)));
+  }, [data, filter, query]);
+
+  async function loadSamples() {
+    setSeeding(true); setSeedError(null);
+    try { await api.seed(); reload(); } catch (e) { setSeedError((e as Error).message); } finally { setSeeding(false); }
+  }
+
   return (
-    <li className="flex items-start gap-4 py-4">
-      <span aria-hidden className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} />
-      <div>
-        <p className="font-medium">{label}</p>
-        <p className="text-sm text-steel">{detail}</p>
+    <div className="space-y-10">
+      <div className="space-y-2">
+        <PageTitle title="Enquiries"><Link href="/new" className="btn">New enquiry</Link></PageTitle>
+        <p className="max-w-prose text-muted">Every client enquiry with its latest draft. Open one to review, edit and sign off.</p>
       </div>
-    </li>
-  );
-}
 
-export default function Home() {
-  const [state, setState] = useState<State>({ kind: "loading" });
+      {loading && !data && <Skeleton />}
 
-  useEffect(() => {
-    const ctrl = new AbortController();
-    fetch(`${API}/health`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? r.json() : Promise.reject(new Error("bad status"))))
-      .then((health: Health) => setState({ kind: "ready", health }))
-      .catch((e) => { if (e.name !== "AbortError") setState({ kind: "error" }); });
-    return () => ctrl.abort();
-  }, []);
+      {error && (
+        <ErrorBox title="Cannot load the enquiries" action={<button className="btn-quiet" onClick={reload}>Try again</button>}>
+          {error.message}
+        </ErrorBox>
+      )}
 
-  return (
-    <main className="mx-auto max-w-2xl px-6 py-16">
-      <h1 className="text-3xl font-semibold tracking-tight">Grant application assistant</h1>
-      <p className="mt-3 max-w-prose text-steel">
-        Turns a client enquiry into a first BSFZ draft for the German R&amp;D tax credit.
-        The consultant reviews and signs off every draft.
-      </p>
-
-      <section aria-labelledby="status" className="mt-12 border-t border-rule">
-        <h2 id="status" className="pt-6 text-lg font-medium">System status</h2>
-
-        {state.kind === "loading" && (
-          <p className="py-4 text-steel" role="status">Checking the backend…</p>
-        )}
-
-        {state.kind === "error" && (
-          <div className="mt-4 border border-fail/40 bg-white p-4" role="alert">
-            <p className="font-medium text-fail">Cannot reach the backend</p>
-            <p className="mt-1 text-sm text-steel">
-              Expected it at <code>{API}</code>. Start it with <code>make dev-backend</code>,
-              then reload this page.
-            </p>
+      {data && data.length === 0 && (
+        <div className="space-y-4 border-t border-line pt-6">
+          <h2 className="text-lg font-semibold">No enquiries yet</h2>
+          <p className="max-w-prose text-muted">Create the first one from a client enquiry, or load four sample enquiries (invented companies) to see how the queue works.</p>
+          <div className="flex flex-wrap gap-4">
+            <Link href="/new" className="btn">New enquiry</Link>
+            <button className="btn-quiet" onClick={loadSamples} disabled={seeding}>{seeding ? "Loading…" : "Load sample enquiries"}</button>
           </div>
-        )}
+          {seedError && <p className="err" role="alert">{seedError}</p>}
+        </div>
+      )}
 
-        {state.kind === "ready" && (
-          <ul className="divide-y divide-rule">
-            <Row label="Backend" ok detail={`Running, version ${state.health.version}`} />
-            <Row
-              label="Database"
-              ok={state.health.database === "ok"}
-              detail={state.health.database === "ok" ? "SQLite connected" : "Cannot open the database"}
-            />
-            <Row
-              label="AI layer"
-              ok={state.health.ai_enabled ? true : null}
-              detail={
-                state.health.ai_enabled
-                  ? "On. Drafts can be improved with AI."
-                  : "Off. No API key set, so drafts use the template. Everything else works."
-              }
-            />
-          </ul>
-        )}
-      </section>
-    </main>
+      {data && data.length > 0 && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div role="tablist" aria-label="Filter by status" className="flex gap-6">
+              {FILTERS.map((f) => (
+                <button key={f} role="tab" aria-selected={filter === f} onClick={() => setFilter(f)}
+                  className={`text-sm ${filter === f ? "font-medium text-ink underline underline-offset-4" : "text-muted hover:text-ink"}`}>
+                  {f === "all" ? "All" : STATUS_LABEL[f]} <span className="num">{counts[f]}</span>
+                </button>
+              ))}
+            </div>
+            <label className="sr-only" htmlFor="q">Search by company</label>
+            <input id="q" type="search" className="input max-w-xs" placeholder="Search by company" value={query} onChange={(e) => setQuery(e.target.value)} />
+          </div>
+          {rows.length > 0
+            ? <QueueList rows={rows} />
+            : <p className="border-t border-ink py-10 text-muted">No enquiries match. Clear the search or choose another status.</p>}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,0 +1,303 @@
+{
+  "id": 4,
+  "status": "drafted",
+  "created_at": "2026-12-02T12:24:03.672377+00:00",
+  "updated_at": "2026-12-02T12:24:03.674174+00:00",
+  "version": 1,
+  "source": "template",
+  "intake": {
+    "company_name": "Beispiel Werbetechnik GmbH",
+    "company_description": "Signs and print advertising for local businesses.",
+    "employees": 12,
+    "annual_revenue": "1800000",
+    "registered_in_germany": true,
+    "project_title": "Company website redesign",
+    "problem": "Our website looks outdated and loads slowly. We want a redesign with a better mobile layout and a new logo.",
+    "uncertainty": "We know how to do this. There is no technical risk.",
+    "novelty": "Nothing new technically. It will look more modern.",
+    "approach": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+    "project_start_year": 2026,
+    "team_headcount": 2,
+    "time_share_percent": 20.0,
+    "years": [
+      {
+        "year": 2026,
+        "personnel": "9000",
+        "contractors": "15000",
+        "depreciation": "0"
+      }
+    ]
+  },
+  "draft": {
+    "source": "template",
+    "language": "en",
+    "title": "Company website redesign",
+    "title_is_placeholder": false,
+    "sections": [
+      {
+        "id": "summary",
+        "heading": "Project summary",
+        "text": "Beispiel Werbetechnik GmbH (12 employees, annual revenue about EUR 1,800,000). About the company: Signs and print advertising for local businesses.\n\nProject goal: Our website looks outdated and loads slowly. We want a redesign with a better mobile layout and a new logo.\n\nThe project started in 2026. 2 people work on it, about 20% of their time.",
+        "bullets": [],
+        "rating": {
+          "level": "strong",
+          "reason": "Problem and company are described in enough detail."
+        },
+        "placeholders": [],
+        "edited": false
+      },
+      {
+        "id": "uncertainty",
+        "heading": "Statement of technical uncertainty",
+        "text": "Open technical question: We know how to do this. There is no technical risk.\n\nWhat is new: Nothing new technically. It will look more modern.",
+        "bullets": [],
+        "rating": {
+          "level": "weak",
+          "reason": "Technical uncertainty is missing, new knowledge is missing. Neither is shown in the text. This checks for signals in the text, not whether the case is convincing."
+        },
+        "placeholders": [],
+        "edited": false
+      },
+      {
+        "id": "activities",
+        "heading": "Qualifying R&D activities",
+        "text": "Work planned or under way, in the client's words. Each activity relates to the open technical question above.",
+        "bullets": [
+          "We hire an agency, use a standard WordPress template and migrate our existing content.",
+          "Part of the work is carried out by an external contractor. [Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
+        ],
+        "rating": {
+          "level": "weak",
+          "reason": "No planned experiments, tests or work packages are described."
+        },
+        "placeholders": [
+          "[Consultant to confirm: contractor name, what they do, and that their work is itself R&D]"
+        ],
+        "edited": false
+      }
+    ],
+    "costs": {
+      "id": "costs",
+      "heading": "Estimated eligible costs and indicative tax credit",
+      "text": "Indicative figures for claim year(s) 2026. Personnel costs are used as given, contractor costs count at 70%, and the cap is EUR 12,000,000 eligible costs per year.\n\nSME: 12 employees (fewer than 250) and revenue EUR 1,800,000.00 (at most EUR 50,000,000.00). Credit rate: 35%.\n\nTotal eligible costs: EUR 19,500.00. Indicative tax credit: EUR 6,825.00.",
+      "lines": [
+        {
+          "year": 2026,
+          "personnel": "9000.00",
+          "contractors": "15000.00",
+          "contractors_eligible": "10500.00",
+          "depreciation": "0.00",
+          "eligible": "19500.00",
+          "credit": "6825.00",
+          "cap_applied": false
+        }
+      ],
+      "total_eligible": "19500.00",
+      "total_credit": "6825.00",
+      "rate": "0.35",
+      "rating": {
+        "level": "needs_review",
+        "reason": "Calculated exactly, but the engine raised flags to check: FTE_COST_ODD, OVERHEAD_UPLIFT."
+      }
+    },
+    "notes": [
+      {
+        "severity": "warning",
+        "text": "Strong routine-work signals and the R&D criteria are not shown. Routine-work wording found: 'redesign' (problem); 'migrat' (approach); 'We know how' (uncertainty); 'website' (problem). Normal product development does not qualify.",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "check",
+        "text": "Projects started in 2026 or later get an extra 20% for overheads. This tool does not include it, so the credit may be understated.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "Personnel costs must already reflect the 20% time share. If the figure is full salaries, the eligible costs are overstated.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "2026: EUR 9,000.00 over 0.40 full-time equivalents is EUR 22,500.00 each, which is outside the usual range of EUR 35,000.00 to EUR 180,000.00. Check the figure and the time share.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "Only 70% of contractor costs count, and the contractor's work must itself be R&D. Confirm what the contractor does.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "check",
+        "text": "Ask the client (new knowledge): What is new compared with what already exists (the state of the art), and who else has tried this?",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "check",
+        "text": "Ask the client (technical uncertainty): What exactly do you not know yet, why can existing methods not solve it, and what could fail?",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "check",
+        "text": "Ask the client (systematic approach): Which experiments, tests or work packages are planned, and how will you decide whether it worked?",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "check",
+        "text": "This draft is in English. Check whether the BSFZ application must be filed in German.",
+        "origin": "template"
+      },
+      {
+        "severity": "check",
+        "text": "1 placeholder(s) in [square brackets] must be completed before sending.",
+        "origin": "template"
+      },
+      {
+        "severity": "info",
+        "text": "SME status here uses headcount and revenue only. The full test also looks at the balance sheet and at linked companies.",
+        "origin": "cost_engine"
+      },
+      {
+        "severity": "info",
+        "text": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+        "origin": "eligibility"
+      },
+      {
+        "severity": "info",
+        "text": "Built from a template using only the client's own words and the cost engine's figures. A consultant must review and sign off before anything is sent.",
+        "origin": "template"
+      }
+    ],
+    "back_translation": {}
+  },
+  "cost": {
+    "rules_version": "2026-simplified",
+    "is_sme": true,
+    "sme_reason": "SME: 12 employees (fewer than 250) and revenue EUR 1,800,000.00 (at most EUR 50,000,000.00).",
+    "rate": "0.35",
+    "years": [
+      {
+        "year": 2026,
+        "personnel": "9000.00",
+        "contractors": "15000.00",
+        "contractors_eligible": "10500.00",
+        "depreciation": "0.00",
+        "eligible_before_cap": "19500.00",
+        "eligible": "19500.00",
+        "cap_applied": false,
+        "credit": "6825.00"
+      }
+    ],
+    "total_eligible": "19500.00",
+    "total_credit": "6825.00",
+    "flags": [
+      {
+        "code": "SME_FULL_TEST",
+        "severity": "info",
+        "message": "SME status here uses headcount and revenue only. The full test also looks at the balance sheet and at linked companies.",
+        "year": null
+      },
+      {
+        "code": "OVERHEAD_UPLIFT",
+        "severity": "check",
+        "message": "Projects started in 2026 or later get an extra 20% for overheads. This tool does not include it, so the credit may be understated.",
+        "year": null
+      },
+      {
+        "code": "PERSONNEL_TIME_SHARE",
+        "severity": "check",
+        "message": "Personnel costs must already reflect the 20% time share. If the figure is full salaries, the eligible costs are overstated.",
+        "year": null
+      },
+      {
+        "code": "FTE_COST_ODD",
+        "severity": "check",
+        "message": "2026: EUR 9,000.00 over 0.40 full-time equivalents is EUR 22,500.00 each, which is outside the usual range of EUR 35,000.00 to EUR 180,000.00. Check the figure and the time share.",
+        "year": 2026
+      },
+      {
+        "code": "CONTRACTOR_RD",
+        "severity": "check",
+        "message": "Only 70% of contractor costs count, and the contractor's work must itself be R&D. Confirm what the contractor does.",
+        "year": null
+      }
+    ]
+  },
+  "eligibility": {
+    "source": "rules",
+    "verdict": "unlikely",
+    "headline": "Strong routine-work signals and the R&D criteria are not shown.",
+    "gate": {
+      "germany": "pass",
+      "message": "Registered in Germany."
+    },
+    "criteria": [
+      {
+        "id": "new_knowledge",
+        "label": "New knowledge",
+        "status": "missing",
+        "score": 0.0,
+        "evidence": [],
+        "question": "What is new compared with what already exists (the state of the art), and who else has tried this?"
+      },
+      {
+        "id": "uncertainty",
+        "label": "Technical uncertainty",
+        "status": "missing",
+        "score": 0.0,
+        "evidence": [],
+        "question": "What exactly do you not know yet, why can existing methods not solve it, and what could fail?"
+      },
+      {
+        "id": "systematic",
+        "label": "Systematic approach",
+        "status": "missing",
+        "score": 0.0,
+        "evidence": [],
+        "question": "Which experiments, tests or work packages are planned, and how will you decide whether it worked?"
+      }
+    ],
+    "routine_signals": [
+      {
+        "signal_id": "ro_redesign",
+        "field": "problem",
+        "phrase": "redesign",
+        "sentence": "We want a redesign with a better mobile layout and a new logo.",
+        "negated": false
+      },
+      {
+        "signal_id": "ro_migration",
+        "field": "approach",
+        "phrase": "migrat",
+        "sentence": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+        "negated": false
+      },
+      {
+        "signal_id": "ro_known",
+        "field": "uncertainty",
+        "phrase": "We know how",
+        "sentence": "We know how to do this.",
+        "negated": false
+      },
+      {
+        "signal_id": "ro_cosmetic",
+        "field": "problem",
+        "phrase": "website",
+        "sentence": "Our website looks outdated and loads slowly.",
+        "negated": false
+      }
+    ],
+    "routine_score": 7.0,
+    "negated": [
+      {
+        "signal_id": "un_risk",
+        "field": "uncertainty",
+        "phrase": "technical risk",
+        "sentence": "There is no technical risk.",
+        "negated": true
+      }
+    ],
+    "requires_confirmation": true,
+    "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+    "config_version": "1"
+  }
+}

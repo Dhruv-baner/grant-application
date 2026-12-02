@@ -1,0 +1,84 @@
+{
+  "detail": {
+    "code": "confirmation_required",
+    "message": "The R&D check found this unlikely to qualify. Confirm to create the draft anyway.",
+    "eligibility": {
+      "source": "rules",
+      "verdict": "unlikely",
+      "headline": "Strong routine-work signals and the R&D criteria are not shown.",
+      "gate": {
+        "germany": "pass",
+        "message": "Registered in Germany."
+      },
+      "criteria": [
+        {
+          "id": "new_knowledge",
+          "label": "New knowledge",
+          "status": "missing",
+          "score": 0.0,
+          "evidence": [],
+          "question": "What is new compared with what already exists (the state of the art), and who else has tried this?"
+        },
+        {
+          "id": "uncertainty",
+          "label": "Technical uncertainty",
+          "status": "missing",
+          "score": 0.0,
+          "evidence": [],
+          "question": "What exactly do you not know yet, why can existing methods not solve it, and what could fail?"
+        },
+        {
+          "id": "systematic",
+          "label": "Systematic approach",
+          "status": "missing",
+          "score": 0.0,
+          "evidence": [],
+          "question": "Which experiments, tests or work packages are planned, and how will you decide whether it worked?"
+        }
+      ],
+      "routine_signals": [
+        {
+          "signal_id": "ro_redesign",
+          "field": "problem",
+          "phrase": "redesign",
+          "sentence": "We want a redesign with a better mobile layout and a new logo.",
+          "negated": false
+        },
+        {
+          "signal_id": "ro_migration",
+          "field": "approach",
+          "phrase": "migrat",
+          "sentence": "We hire an agency, use a standard WordPress template and migrate our existing content.",
+          "negated": false
+        },
+        {
+          "signal_id": "ro_known",
+          "field": "uncertainty",
+          "phrase": "We know how",
+          "sentence": "We know how to do this.",
+          "negated": false
+        },
+        {
+          "signal_id": "ro_cosmetic",
+          "field": "problem",
+          "phrase": "website",
+          "sentence": "Our website looks outdated and loads slowly.",
+          "negated": false
+        }
+      ],
+      "routine_score": 7.0,
+      "negated": [
+        {
+          "signal_id": "un_risk",
+          "field": "uncertainty",
+          "phrase": "technical risk",
+          "sentence": "There is no technical risk.",
+          "negated": true
+        }
+      ],
+      "requires_confirmation": true,
+      "caveat": "Keyword triage only. It cannot read meaning, so a routine project written with the right words can score well. Treat it as a checklist and read the evidence.",
+      "config_version": "1"
+    }
+  }
+}
