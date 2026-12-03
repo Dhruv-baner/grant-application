@@ -22,40 +22,54 @@ const view = (props: Partial<React.ComponentProps<typeof EvalsView>> = {}) =>
   html(<EvalsView report={report} aiEnabled onRunAi={noop} runningAi={false} onRerun={noop} rerunning={false} {...props} />);
 
 describe("the evals page", () => {
-  it("leads with the cases nothing was tuned on, and says in plain words what the columns mean", () => {
+  it("starts with the scorecard, with no introduction in front of it", () => {
     const out = view();
-    expect(out).toContain("Read this first");
-    expect(out).toContain("not by a consultant");
-    expect(out).toContain(`Measured on ${frozen.n} cases nothing was tuned on`);
-    expect(out).toContain(`${frozen.correct} of ${frozen.n}`);
-    expect(out).toContain("needs more information");
-    expect(out).toContain("Routine called R&amp;D");
-    expect(out).toContain("is counted as not right, but it is a safe answer");
-    expect(out).toContain("a gap of two or three cases is noise");
+    expect(out.indexOf("Measured on 40 cases")).toBeLessThan(out.indexOf("The AI check"));
+    for (const gone of ["How good are the checks, really?", "Read this first", "make evals-ai", "Why three groups", "round 1", "Round 1"]) expect(out).not.toContain(gone);
+    expect(out.indexOf("Rules run")).toBeGreaterThan(out.indexOf("About these cases"));            // the run details survive, but only inside the closed note
+    expect(out).toMatch(/<h2 class="font-serif text-lg font-semibold">Measured on 40 cases<\/h2>/);
   });
-  it("writes a sentence that adds up, so the numbers cannot be misread", () => {
+  it("shows the results in three columns that anyone can read", () => {
+    const out = view();
     const b = frozen.buckets;
+    expect(out).toContain(`${frozen.correct} of ${frozen.n}`);
+    expect(out).toContain("Off by one step or unsure");
+    expect(out).toContain("Costly mistakes");
+    expect(out).toContain(`<td class="num py-2 pr-4 text-right">${b.needs_info + b.off}</td>`);
+    expect(out).toContain(`<td class="num py-2 text-right">${b.costly_green + b.costly_red}</td>`);
     expect(b.right + b.needs_info + b.off + b.costly_green + b.costly_red).toBe(frozen.n);
-    const out = view();
-    expect(out).toContain(`made <span class="num font-medium">${b.costly_green + b.costly_red}</span> costly mistakes`);
-    expect(out).toContain("never approved routine work or dismissed real R&amp;D");
   });
-  it("explains why three groups, with the development and frozen numbers side by side", () => {
+  it("explains what counts as a costly mistake in one sentence, and says the cases were not used to improve the rules", () => {
     const out = view();
-    expect(out).toContain("Why three groups of cases?");
-    expect(out).toContain("Development, 17 cases");
-    expect(out).toContain("Test, seen early, 11 cases");
-    expect(out).toContain("Frozen, 30 cases");
-    expect(out).toContain("what that flattery looks like");
-    expect(report.splits.rules.dev.accuracy).toBeGreaterThan(frozen.accuracy);
+    expect(out).toContain("routine work called R&amp;D, or real R&amp;D called routine");
+    expect(out).toContain("were not used to improve them");
+  });
+  it("uses three plain words for the answers", () => {
+    const out = view();
+    for (const w of ["R&amp;D", "Routine", "Borderline"]) expect(out).toContain(w);
+    expect(out).not.toMatch(/Likely R&amp;D|Unlikely/);
+  });
+  it("shows what each method said against what the label was", () => {
+    const out = view();
+    expect(out).toContain("What each method said");
+    expect(out).toContain("The label was");
+    for (const w of ["Said R&amp;D", "Said Routine", "Said Borderline", "Said Asked for more information"]) expect(out).toContain(w);
+    const rdRow = frozen.confusion.likely_rd;
+    expect(out).toContain(`<td class="num py-2 pr-4 text-right font-semibold">${rdRow.likely_rd}</td>`);
+  });
+  it("keeps the note on where the labels came from, out of the way until it is opened", () => {
+    const out = view();
+    expect(out).toMatch(/<details><summary[^>]*>About these cases<\/summary>/);
+    expect(out).toContain("not by a consultant");
+    expect(out).not.toMatch(/<details[^>]* open/);
+    expect(out).toContain("a gap of two or three is noise");
   });
   it("offers a button where it used to say to run a command", () => {
     const out = view();
     expect(out).toContain("The AI has not been measured on these cases yet");
-    expect(out).toContain("Measure the AI on these 30 cases");
+    expect(out).toContain("Measure the AI on these 40 cases");
     expect(out).toContain(`Measure all ${report.n_cases} cases instead`);
-    expect(out).toContain("one AI call per case");
-    expect(out).not.toContain("make evals-ai");
+    expect(out).toContain("One AI call per case");
     expect(out).not.toMatch(/<button[^>]*disabled=""[^>]*>Measure the AI/);
   });
   it("disables the button, and says why, when the AI is disabled", () => {
@@ -70,7 +84,7 @@ describe("the evals page", () => {
     expect(busy).not.toContain("Measure all");
     expect(view({ aiError: "The AI was measured less than a minute ago." })).toContain('role="alert">The AI was measured less than a minute ago.');
   });
-  it("shows the AI beside the rules once it has been measured, with the same columns", () => {
+  it("shows the AI beside the rules once it has been measured, with the same columns and its own matrix", () => {
     const out = view({ aiRun });
     const a = aiRun.report.splits.ai!.frozen;
     expect(out).toContain(`AI, ${aiRun.model}`);
@@ -78,16 +92,15 @@ describe("the evals page", () => {
     expect(out).toContain("Rules and AI together");
     expect(out).toContain("Measure the AI again");
     expect(out).not.toContain("has not been measured on these cases yet");
-    expect(out).toContain(`with ${aiRun.model} on the ${aiRun.report.n_cases} frozen cases`);
-    expect(a.false_green + a.false_red).toBe(2);                           // the fake judge was given one costly mistake of each kind
+    expect((out.match(/The label was/g) ?? []).length).toBe(2);
+    expect(a.false_green + a.false_red).toBe(2);
   });
-  it("draws the results as bars, with the AI only when it exists", () => {
+  it("draws one bar per method, with the AI only when it exists", () => {
     const plain = view();
     expect(plain).toContain("How often each method is right");
-    expect(plain).toContain("The mistakes that cost something");
     expect(plain).toContain(`${Math.round(frozen.accuracy * 100)}%`);
-    expect(plain).not.toContain("AI, routine called R&amp;D");
-    expect(view({ aiRun })).toContain("AI, routine called R&amp;D");
+    expect((plain.match(/role="img"/g) ?? []).length).toBe(1);
+    expect((view({ aiRun }).match(/role="img"/g) ?? []).length).toBe(3);
   });
   it("shows how the rules and the AI are combined, from the measured run", () => {
     const out = view({ aiRun });
@@ -98,24 +111,25 @@ describe("the evals page", () => {
   });
   it("keeps the long list of cases closed until it is opened, and each case closed inside it", () => {
     const out = view();
-    expect(out).toMatch(/<details><summary[^>]*>Every case, 58 in all<\/summary>/);
-    expect((out.match(/<details/g) ?? []).length).toBeGreaterThan(report.n_cases);          // one for the list and one for every case
+    expect(out).toMatch(/<details><summary[^>]*>Every case, 128 in all<\/summary>/);
+    expect((out.match(/<details/g) ?? []).length).toBeGreaterThan(report.n_cases);
     expect(out).not.toMatch(/<details[^>]* open/);
     for (const r of report.rows) expect(out).toContain(r.id);
   });
   it("shows inside a case what the client wrote and why it has its label", () => {
-    const r = report.rows.find((x) => x.id === "f-20")!;
+    const r = report.rows.find((x) => x.id === "g-rd-01")!;
     const out = view();
     expect(out).toContain("Why this label");
     expect(out).toContain(r.why);
     expect(out).toContain(r.request.uncertainty);
-    expect(out).toContain("Routine work in R&amp;D words");
+    expect(out).toContain("Test set");
+    expect(out).toContain("Used while building");
   });
   it("marks a wrong answer in words and colour, for the rules and for the AI", () => {
     const wrongRules = report.rows.filter((r) => r.rules !== r.truth).length;
     expect((view().match(/font-medium text-bad/g) ?? []).length).toBeGreaterThanOrEqual(wrongRules);
     const wrongAi = aiRun.report.rows.filter((r) => r.ai[aiRun.model] !== r.truth).length;
-    expect(wrongAi).toBe(3);
+    expect(wrongAi).toBe(7);
     expect((view({ aiRun }).match(/font-medium text-bad/g) ?? []).length).toBeGreaterThanOrEqual(wrongRules + wrongAi);
   });
   it("can be told the free check is running", () => {

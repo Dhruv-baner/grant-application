@@ -129,9 +129,22 @@ def test_thin_input_asks_for_more(fields):
     assert r.verdict == "needs_info" and not r.requires_confirmation
 
 
-def test_plain_text_with_no_signals_needs_info_not_unlikely():
+def test_a_text_that_only_describes_the_business_needs_info_not_unlikely():
     r = screen(text_req(problem="We make industrial pumps for customers across Europe. " * 4))
-    assert r.verdict == "needs_info"
+    assert r.verdict == "needs_info"         # the uncertainty, novelty and approach boxes are empty: there is nothing to judge
+
+
+def test_a_long_text_that_says_nothing_of_rd_in_its_claims_is_unlikely():
+    r = screen(text_req(problem="We want to start using a customer database in sales and move our lists into it.",
+                        uncertainty="None. The vendor has done this for many companies.", novelty="Nothing is new for the industry.",
+                        approach="Choose a product, import the lists and hold two training sessions."))
+    assert r.verdict == "unlikely" and r.requires_confirmation is True and "No sign of an open technical question" in r.headline
+
+
+def test_two_filled_claim_boxes_are_needed_before_calling_it_unlikely():
+    one = screen(text_req(problem="We want to start using a customer database in sales and move our lists into it across all regions.",
+                          uncertainty="None. The vendor has done this for many companies and the process is documented."))
+    assert one.verdict == "needs_info"
 
 
 def test_very_long_text_is_fast():
@@ -289,3 +302,43 @@ def test_the_threshold_sits_in_the_gap_between_hollow_and_real_descriptions():
     """On the development set, buzzword cases scored 0.07 and 0.22 and every real description 0.38 or more."""
     from app.eligibility.screen import MIN_SPECIFIC
     assert 0.22 < MIN_SPECIFIC < 0.38
+
+
+# --- calling it likely when the uncertainty is real and a second criterion is covered ----------------
+
+def test_a_real_uncertainty_plus_one_more_criterion_is_enough_for_likely_rd():
+    r = screen(text_req(problem="A sensor that finds early pump damage on a small battery chip.",
+                        uncertainty="Nobody knows yet whether the early signal can be told apart from normal noise.",
+                        novelty="No known method does this within so little computing power.",
+                        approach="We try some options."))
+    assert [c.status for c in r.criteria][:2] == ["covered", "covered"] and r.verdict == "likely_rd"
+    assert "technical uncertainty" in r.headline and "third is only hinted at" in r.headline
+
+
+def test_without_the_uncertainty_two_covered_criteria_stay_borderline():
+    r = screen(text_req(problem="A new process for coating metal parts in our factory.",
+                        uncertainty="We expect it to work.",
+                        novelty="No known method bonds this coating to cast aluminium housings. A novel approach.",
+                        approach="Systematic experiments on 40 sample housings, with adhesion measured after each run in a documented test plan."))
+    assert crit(r, "uncertainty").status != "covered" and r.verdict == "borderline"
+
+
+def test_one_routine_hint_is_enough_to_hold_back_the_likely_answer():
+    r = screen(text_req(problem="Replace the control software of a pump line.",
+                        uncertainty="Nobody knows yet whether the new controller can keep the pressure steady.",
+                        novelty="No known method does this. It is a new approach.", approach="We try some options. A standard framework."))
+    assert r.routine_score >= 1 and r.verdict == "borderline"
+
+
+def test_wording_that_marks_the_work_as_new_only_for_the_company_counts_as_routine():
+    r = screen(text_req(problem="Replace the label printers in packing with a newer model.",
+                        uncertainty="It is uncertain whether the label layout prints correctly.",
+                        novelty="A new approach for our packing stations, not known to us before.",
+                        approach="We test the labels and compare the print quality."))
+    assert "ro_company_only" in {e.signal_id for e in r.routine_signals} and r.verdict == "unlikely"
+
+
+def test_a_filled_box_that_says_none_is_evidence_of_routine_work_and_not_ignored():
+    r = screen(text_req(problem="We are replacing the laptops of the sales team with newer ones this spring.",
+                        uncertainty="None. It is a purchase.", novelty="Nothing is new.", approach="Compare offers, order and set up the machines."))
+    assert r.verdict == "unlikely"

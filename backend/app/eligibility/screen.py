@@ -122,6 +122,8 @@ def screen(req: EligibilityRequest, config: SignalConfig | None = None) -> Eligi
     total = len(criteria)
     words = sum(len(t.split()) for t in texts.values())
     strong_routine = routine_score >= ROUTINE_STRONG_AT
+    filled = sum(bool(texts[f].strip()) for f in ("uncertainty", "novelty", "approach"))   # a text that only describes the business has nothing to judge
+    uncertainty_covered = any(c.id == "uncertainty" and c.status == "covered" for c in criteria)
     claims = " ".join(texts[f] for f in ("uncertainty", "novelty", "approach"))
     share, counted = specificity(claims, config)
     hollow = counted >= MIN_CLAIM_WORDS and share < MIN_SPECIFIC and covered >= 1
@@ -138,8 +140,12 @@ def screen(req: EligibilityRequest, config: SignalConfig | None = None) -> Eligi
         verdict, headline = "likely_rd", f"Covers all {total} criteria and shows no strong routine-work signals."
     elif covered == total:
         verdict, headline = "borderline", f"Covers all {total} criteria, but also shows routine-work signals. Read the evidence."
+    elif uncertainty_covered and covered >= 2 and routine_score == 0:
+        verdict, headline = "likely_rd", f"Shows a technical uncertainty and covers {covered} of {total} criteria, with no routine-work signals. The third is only hinted at."
     elif found >= 2:
         verdict, headline = "borderline", f"Covers {covered} of {total} criteria clearly. Some are only hinted at."
+    elif words >= MIN_WORDS and covered == 0 and found <= 1 and filled >= 2:
+        verdict, headline = "unlikely", "No sign of an open technical question, new knowledge or a planned method."
     else:
         verdict, headline = "needs_info", "Few signals either way. Answer the questions below."
 

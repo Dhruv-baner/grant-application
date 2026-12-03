@@ -68,7 +68,7 @@ save("schemes_match_nl", client.get(f"/api/enquiries/{muster}/schemes", params={
 app.dependency_overrides[get_researcher] = lambda: None
 # the AI measured on the frozen cases: an imperfect fake judge, with one costly mistake, so the page's wrong-answer styling is exercised
 from tests.test_evals import oracle  # noqa: E402
-app.dependency_overrides[get_llm] = lambda: FakeLLM(judge=oracle(wrong={"f-01": "borderline", "f-06": "likely_rd", "f-20": "unlikely"}))
+app.dependency_overrides[get_llm] = lambda: FakeLLM(judge=oracle(wrong={"g-rd-03": "borderline", "g-rd-04": "borderline", "g-rd-05": "borderline", "g-rd-10": "unlikely", "g-rt-02": "likely_rd", "g-bd-01": "likely_rd", "g-bd-02": "unlikely"}))
 save("eval_ai_run", client.post("/api/evals/run-ai", json={"scope": "frozen"}).json())
 save("eval_cooldown_429", client.post("/api/evals/run-ai", json={"scope": "frozen"}).json())
 

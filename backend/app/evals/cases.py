@@ -25,8 +25,10 @@ class Case(BaseModel):
     truth: Truth
     why: str
     request: CaseRequest
-    # "test" cases are kept aside, and "frozen" cases were written and frozen before the rules were improved. Nothing (rules, prompts, thresholds) may be tuned by looking at them.
-    split: Literal["dev", "test", "frozen"] = "dev"
+    # "test" cases were set aside early but their results were seen. "round1" cases were frozen once, run once, and are now seen too,
+    # so they count as development. Only "frozen" cases (a fresh set, written before the AI judge's instructions were improved) are
+    # a fair test: nothing (rules, prompts, thresholds) may be tuned by looking at them.
+    split: Literal["dev", "frozen"] = "dev"
 
 
 def load_cases(path: Path | None = None) -> tuple[str, list[Case]]:

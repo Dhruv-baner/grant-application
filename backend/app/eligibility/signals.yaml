@@ -154,6 +154,10 @@ signals:
     criterion: routine
     weight: 1
     phrases: ["new for us", "new to us", "new for our", "new to our", "new in our", "neu für uns", "für uns neu", "für uns ist es neu"]
+  - id: ro_company_only
+    criterion: routine
+    weight: 2
+    phrases: ["not known to us", "unknown to us", "known to us before", "only new to us", "new only to us", "nur für uns neu"]
   - id: ro_common
     criterion: routine
     weight: 2

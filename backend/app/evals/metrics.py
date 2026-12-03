@@ -67,7 +67,7 @@ def summarise(rows: list[dict], key) -> dict:
     }
 
 
-SPLITS = ("dev", "test", "frozen")
+SPLITS = ("dev", "frozen")
 
 
 def by_split(rows: list[dict], key) -> dict:
