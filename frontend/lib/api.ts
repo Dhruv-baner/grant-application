@@ -1,4 +1,5 @@
 import { parseDetail, type ParsedError } from "./errors";
+import { browserId } from "./owner";
 import type {
   Answer, AiReview, AiUsage, AuditEvent, CalcResult, Decision, EvalReport, FeedbackSummary, SavedEvalRun, FeedbackTarget, ResearchRun, SchemeMatches, SchemesList, SuggestResult, Draft, EligibilityResult, EnquiryDetail, EnquirySummary, Health, Intake, Status, VersionInfo,
 } from "./types";
@@ -21,7 +22,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
   try {
     res = await fetch(`${API}${path}`, {
       ...init,
-      headers: { "Content-Type": "application/json", ...(init.headers ?? {}) },
+      headers: { "Content-Type": "application/json", "X-Scratch-Owner": browserId(), ...(init.headers ?? {}) },
     });
   } catch (err) {
     if ((err as Error).name === "AbortError") throw err;
@@ -47,8 +48,11 @@ export const api = {
     request<EnquiryDetail>(`/api/enquiries/${id}/versions/${v}`, { signal }),
   versions: (id: number, signal?: AbortSignal) => request<VersionInfo[]>(`/api/enquiries/${id}/versions`, { signal }),
   audit: (id: number, signal?: AbortSignal) => request<AuditEvent[]>(`/api/enquiries/${id}/audit`, { signal }),
-  create: (intake: Intake, confirm: boolean) =>
-    post<EnquiryDetail>("/api/enquiries", { intake, confirm_low_eligibility: confirm }),
+  create: (intake: Intake, confirm: boolean, scratch = false) =>
+    post<EnquiryDetail>("/api/enquiries", { intake, confirm_low_eligibility: confirm, ...(scratch ? { scratch: true } : {}) }),
+  saveEnquiry: (id: number) => post<EnquiryDetail>(`/api/enquiries/${id}/save`, {}),
+  discardEnquiry: (id: number) => request<{ discarded: number }>(`/api/enquiries/${id}`, { method: "DELETE" }),
+  resetDemo: () => post<{ deleted: number }>("/api/demo/reset", { confirm: true }),
   updateIntake: (id: number, intake: Intake, confirm: boolean) =>
     put<EnquiryDetail>(`/api/enquiries/${id}/intake`, { intake, confirm_low_eligibility: confirm }),
   editDraft: (id: number, edit: { title?: string; sections?: Record<string, { text?: string; bullets?: string[] }> }) =>

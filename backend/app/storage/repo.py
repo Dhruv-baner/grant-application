@@ -1,4 +1,5 @@
 """Saving and loading enquiries. All the business rules around drafts live here, not in the API layer."""
+from datetime import datetime, timedelta, timezone
 from typing import Optional
 
 from sqlalchemy import select
@@ -9,7 +10,8 @@ from ..drafting.template import EditError, apply_edit, build_draft
 from ..eligibility import EligibilityResult, screen
 from ..engine import CalcResult, EngineInputError, calculate
 from ..intake import Intake
-from .models import AiFeedback, AiReview, EvalRun, AuditEvent, DraftVersion, Enquiry, ResearchDecision, ResearchRun, utcnow
+from .models import (AiFeedback, AiReview, AuditEvent, DraftVersion, Enquiry, EvalRun, ResearchDecision, ResearchRun, ScratchEnquiry,
+                     utcnow)
 
 STATUSES = ("new", "drafted", "reviewed", "sent")
 TRANSITIONS = {
@@ -76,7 +78,7 @@ def latest(enquiry: Enquiry) -> DraftVersion:
     return enquiry.versions[-1]
 
 
-def create(session: Session, intake: Intake, current_year: int, confirm: bool = False) -> Enquiry:
+def create(session: Session, intake: Intake, current_year: int, confirm: bool = False, scratch_owner: Optional[str] = None) -> Enquiry:
     calc, elig, draft = _compute(intake, current_year, confirm)
     enquiry = Enquiry(company_name=intake.company_name, intake=intake.model_dump(mode="json"), status="drafted")
     session.add(enquiry)
@@ -86,6 +88,9 @@ def create(session: Session, intake: Intake, current_year: int, confirm: bool = 
         _log(session, enquiry, "low_eligibility_confirmed", verdict=elig.verdict)
     _add_version(session, enquiry, draft, intake, calc, elig, note="First draft from template")
     _log(session, enquiry, "draft_generated", version=1, source="template")
+    if scratch_owner:                                  # a demo copy: kept until it is saved, discarded, or old
+        session.add(ScratchEnquiry(enquiry_id=enquiry.id, owner=scratch_owner))
+        _log(session, enquiry, "created_as_demo_copy")
     session.commit()
     return enquiry
 
@@ -260,5 +265,87 @@ def save_eval_run(session: Session, scope: str, model: str, payload: dict) -> Ev
     return row
 
 
-def latest_eval_run(session: Session) -> Optional[EvalRun]:
-    return session.scalars(select(EvalRun).order_by(EvalRun.id.desc()).limit(1)).first()
+COVERS = {"frozen": ("frozen", "all"), "development": ("dev", "all")}      # the codes stored in eval_runs.scope
+
+
+def latest_eval_run(session: Session, covers: Optional[str] = None, scope: Optional[str] = None) -> Optional[EvalRun]:
+    """The newest saved run. `covers` picks the newest run that included the frozen or the development cases; `scope` an exact scope."""
+    q = select(EvalRun).order_by(EvalRun.id.desc())
+    if covers:
+        q = q.where(EvalRun.scope.in_(COVERS[covers]))
+    if scope:
+        q = q.where(EvalRun.scope == scope)
+    return session.scalars(q.limit(1)).first()
+
+
+def list_eval_runs(session: Session, limit: int = 30) -> list[EvalRun]:
+    return list(session.scalars(select(EvalRun).order_by(EvalRun.id.desc()).limit(limit)))
+
+
+def scratch_owners(session: Session) -> dict[int, str]:
+    """Which enquiries are unsaved demo copies, and whose."""
+    return {row.enquiry_id: row.owner for row in session.query(ScratchEnquiry)}
+
+
+def is_scratch(session: Session, enquiry_id: int) -> bool:
+    return session.get(ScratchEnquiry, enquiry_id) is not None
+
+
+def _remove(session: Session, ids: list[int]) -> dict[str, int]:
+    """Deletes enquiries and everything that belongs to them, children first so the foreign keys are respected."""
+    runs = [r.id for r in session.query(ResearchRun.id).filter(ResearchRun.enquiry_id.in_(ids))]
+    counts: dict[str, int] = {}
+    if runs:
+        counts["research_decisions"] = session.query(ResearchDecision).filter(ResearchDecision.run_id.in_(runs)).delete(synchronize_session=False)
+    for model in (ResearchRun, AiFeedback, AiReview, AuditEvent, DraftVersion, ScratchEnquiry):
+        column = model.enquiry_id
+        counts[model.__tablename__] = session.query(model).filter(column.in_(ids)).delete(synchronize_session=False)
+    counts["enquiries"] = session.query(Enquiry).filter(Enquiry.id.in_(ids)).delete(synchronize_session=False)
+    return counts
+
+
+def purge_scratch(session: Session, ttl_hours: int) -> int:
+    """Removes unsaved demo copies older than the limit, whoever made them. Saved enquiries are never touched."""
+    cutoff = utcnow() - timedelta(hours=ttl_hours)
+    old = [r.enquiry_id for r in session.query(ScratchEnquiry)
+           if (r.created_at if r.created_at.tzinfo else r.created_at.replace(tzinfo=timezone.utc)) < cutoff]
+    if old:
+        _remove(session, old)
+        session.commit()
+    return len(old)
+
+
+def list_visible(session: Session, owner: Optional[str], ttl_hours: int) -> list[Enquiry]:
+    """The queue: every saved enquiry, plus this browser's own unsaved demo copies. Old demo copies are cleared first."""
+    purge_scratch(session, ttl_hours)
+    scratch = scratch_owners(session)
+    return [e for e in list_all(session) if e.id not in scratch or scratch[e.id] == owner]
+
+
+def save_scratch(session: Session, enquiry: Enquiry) -> bool:
+    """Keeps a demo copy. Saving an enquiry that is already saved does nothing. Returns whether anything changed."""
+    flag = session.get(ScratchEnquiry, enquiry.id)
+    if not flag:
+        return False
+    session.delete(flag)
+    _log(session, enquiry, "saved")
+    session.commit()
+    return True
+
+
+def discard_scratch(session: Session, enquiry: Enquiry) -> dict[str, int]:
+    if not is_scratch(session, enquiry.id):
+        raise Conflict("Only an unsaved demo copy can be discarded. A saved enquiry keeps its history.")
+    counts = _remove(session, [enquiry.id])
+    session.commit()
+    return counts
+
+
+def delete_all_enquiries(session: Session) -> dict[str, int]:
+    """Clears the queue and everything that belongs to an enquiry, children first so the foreign keys are respected. The daily AI count, the saved
+    measurements of the AI and the saved research replays belong to no enquiry and are kept."""
+    counts: dict[str, int] = {}
+    for model in (ResearchDecision, ResearchRun, AiFeedback, AiReview, AuditEvent, DraftVersion, ScratchEnquiry, Enquiry):
+        counts[model.__tablename__] = session.query(model).delete(synchronize_session=False)
+    session.commit()
+    return counts

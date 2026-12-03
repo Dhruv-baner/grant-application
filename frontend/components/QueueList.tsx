@@ -22,6 +22,7 @@ export function QueueList({ rows }: { rows: EnquirySummary[] }) {
           <div role="cell">
             <Link href={`/enquiries/${r.id}`} className="text-base font-medium text-accent underline-offset-4 hover:underline">{r.company_name}</Link>
             <p className="text-xs text-muted">Enquiry {r.id}, version {r.version}</p>
+            {r.scratch && <p className="text-xs font-medium text-caution">Demo copy, not saved</p>}
             <p className="text-xs text-muted">{leftToDo(r)}</p>
           </div>
           <div role="cell"><StatusChip status={r.status} /></div>

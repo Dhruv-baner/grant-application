@@ -125,7 +125,17 @@ class EvalRun(Base):
     __tablename__ = "eval_runs"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    scope: Mapped[str] = mapped_column(String(10))
+    scope: Mapped[str] = mapped_column(String(10))      # a short code ("frozen", "dev", "all"). Kept at 10 because deployed databases already have this width
     model: Mapped[str] = mapped_column(String(80))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     payload: Mapped[dict] = mapped_column(JSON)
+
+
+class ScratchEnquiry(Base):
+    """An enquiry made for a demo that has not been saved. It belongs to one browser and is removed after a few hours unless it is saved.
+    A separate table, not a new column, because a deployed database is never altered: new tables are created, existing ones are left alone."""
+    __tablename__ = "scratch_enquiries"
+
+    enquiry_id: Mapped[int] = mapped_column(ForeignKey("enquiries.id"), primary_key=True)
+    owner: Mapped[str] = mapped_column(String(40), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)

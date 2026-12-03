@@ -66,15 +66,15 @@ export interface Draft {
 export interface EnquirySummary {
   id: number; company_name: string; status: Status; version: number; updated_at: string;
   verdict: Verdict; total_credit: Money; worst_rating: RatingLevel; checked_by_ai: boolean;
-  placeholders: number; warnings: number; checks: number;
+  placeholders: number; warnings: number; checks: number; scratch?: boolean;
 }
 export interface EnquiryDetail {
   id: number; status: Status; created_at: string; updated_at: string; version: number; source: string;
-  intake: Intake; draft: Draft; cost: CalcResult; eligibility: EligibilityResult;
+  intake: Intake; draft: Draft; cost: CalcResult; eligibility: EligibilityResult; scratch?: boolean;
 }
 export interface VersionInfo { version: number; source: string; note: string | null; created_at: string }
 export interface AuditEvent { at: string; actor: string; action: string; detail: Record<string, unknown> }
-export interface Health { status: string; version: string; database: string; ai_enabled: boolean }
+export interface Health { status: string; version: string; database: string; ai_enabled: boolean; demo_reset?: boolean }
 
 export type Basis = "confirmed" | "ai_override" | "rules_only" | "gate";
 export interface FinalEligibility {
@@ -89,7 +89,7 @@ export interface AiReview {
 }
 
 export interface EvalBuckets { right: number; needs_info: number; off: number; costly_green: number; costly_red: number; no_answer: number }
-export type EvalSplit = "dev" | "test" | "frozen";
+export type EvalSplit = "dev" | "frozen";
 export interface EvalSummary {
   n: number; correct: number; accuracy: number; answered: number; false_green: number; false_red: number;
   buckets: EvalBuckets; committed: number; committed_correct: number;

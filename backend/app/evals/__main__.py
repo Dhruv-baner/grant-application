@@ -34,8 +34,8 @@ def show(report: dict) -> None:
     line("rules", r)
     if report.get("final"):
         line("rules and AI together", report["final"])
-    print("\nBy group of cases (only the last was written before the rules were improved, and never used to tune anything):")
-    for sp, label in (("dev", "development"), ("test", "test (seen early)"), ("frozen", "frozen")):
+    print("\nBy group of cases (only the last is a fair test: written before the judge's instructions were improved, and never used to tune anything):")
+    for sp, label in (("dev", "development"), ("frozen", "frozen")):
         g = report["splits"]["rules"].get(sp)
         if g and g["n"]:
             b = g["buckets"]
@@ -61,7 +61,7 @@ def main() -> int:
     if args.ai:
         llm = get_llm()
         if llm is None:
-            print("AI is off. Set ANTHROPIC_API_KEY in .env first.")
+            print("AI is disabled. Set ANTHROPIC_API_KEY in .env first.")
             return 2
         models = [m.strip() for m in args.models.split(",") if m.strip()] or [get_settings().model_for("judge")]
     try:

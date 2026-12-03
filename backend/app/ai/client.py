@@ -71,7 +71,7 @@ def get_llm() -> Optional[LLM]:
 
 def require_llm(llm: Optional[LLM]) -> LLM:
     if llm is None:
-        raise AIUnavailable("AI is off. Add ANTHROPIC_API_KEY to .env and restart the backend.")
+        raise AIUnavailable("AI is disabled. Add ANTHROPIC_API_KEY to .env and restart the backend.")
     return llm
 
 

@@ -62,4 +62,5 @@ def health() -> dict:
         "version": __version__,
         "database": "ok" if database_ok() else "unavailable",
         "ai_enabled": settings.ai_enabled,
+        "demo_reset": settings.allow_demo_reset,
     }

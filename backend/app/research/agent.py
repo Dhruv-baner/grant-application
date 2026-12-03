@@ -70,7 +70,7 @@ def get_researcher() -> Optional[Researcher]:
 
 def require_researcher(r: Optional[Researcher]) -> Researcher:
     if r is None:
-        raise AIUnavailable("AI is off. Add ANTHROPIC_API_KEY to .env and restart the backend.")
+        raise AIUnavailable("AI is disabled. Add ANTHROPIC_API_KEY to .env and restart the backend.")
     return r
 
 

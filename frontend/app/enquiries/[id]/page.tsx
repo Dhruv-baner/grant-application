@@ -1,10 +1,11 @@
 "use client";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { AiPanel } from "@/components/AiPanel";
 import { CreditHero } from "@/components/CreditHero";
 import { ReadyLine } from "@/components/ReadyLine";
+import { ScratchBar } from "@/components/ScratchBar";
 import { EligibilityPanel, ExportPanel, HistoryPanel, NotesChecklist } from "@/components/ReviewRail";
 import { ReviewDocument } from "@/components/ReviewDocument";
 import { StatusBar } from "@/components/StatusBar";
@@ -21,6 +22,7 @@ import type { FeedbackTarget, Status } from "@/lib/types";
 
 export default function ReviewPage() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const enquiryId = Number(id);
   const [viewing, setViewing] = useState<number | null>(null);
   const [mine, setMine] = useState<Record<string, boolean> | null>(null);
@@ -96,6 +98,8 @@ export default function ReviewPage() {
           <button className="btn-quiet" onClick={() => setViewing(null)}>Back to the latest version</button>
         </div>
       )}
+
+      {d.scratch && <ScratchBar enquiryId={d.id} onSaved={reloadAll} onDiscarded={() => router.push("/")} />}
 
       <CreditHero cost={d.cost} />
 

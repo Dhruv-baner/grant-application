@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "created_at": "2026-12-02T17:43:23.489192+00:00",
+  "created_at": "2026-12-03T02:52:42.243929+00:00",
   "models": {
     "judge": "claude-sonnet-5-5",
     "critic": "claude-sonnet-5-5"

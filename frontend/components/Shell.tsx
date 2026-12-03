@@ -8,6 +8,7 @@ import { useHealth } from "./Health";
 
 const NAV = [
   { href: "/", label: "Queue" },
+  { href: "/demo", label: "Demo" },
   { href: "/new", label: "New enquiry" },
   { href: "/evals", label: "Evals" },
 ];

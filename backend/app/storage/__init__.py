@@ -1,1 +1,1 @@
-from .models import AiFeedback, AiReview, AiUsage, AuditEvent, DraftVersion, Enquiry, EvalRun, ResearchDecision, ResearchExample, ResearchRun  # noqa: F401
+from .models import AiFeedback, AiReview, AiUsage, AuditEvent, DraftVersion, Enquiry, EvalRun, ResearchDecision, ResearchExample, ResearchRun, ScratchEnquiry  # noqa: F401

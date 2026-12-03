@@ -29,6 +29,8 @@ class Settings:
     app_env: str = "local"                      # "local" on a laptop, "production" when hosted
     ai_daily_call_limit: int = 150              # 0 means no limit. Protects the key if a public link is shared
     frontend_origins: tuple = ("http://localhost:3000",)
+    allow_demo_reset: bool = False              # lets anyone with the link clear the whole queue. Off unless switched on on purpose
+    scratch_ttl_hours: int = 6                  # an unsaved demo copy is removed after this many hours
 
     def model_for(self, task: str) -> str:
         """One model per task. Each can be changed in .env without touching code (see .env.example)."""
@@ -79,4 +81,6 @@ def get_settings() -> Settings:
         app_env=os.environ.get("APP_ENV", "").strip().lower() or "local",
         ai_daily_call_limit=_limit(os.environ.get("AI_DAILY_CALL_LIMIT", ""), 150),
         frontend_origins=_origins(os.environ.get("FRONTEND_ORIGIN", "http://localhost:3000")),
+        allow_demo_reset=os.environ.get("ALLOW_DEMO_RESET", "").strip().lower() in ("1", "true", "yes"),
+        scratch_ttl_hours=max(1, min(168, _limit(os.environ.get("SCRATCH_TTL_HOURS", ""), 6))),
     )

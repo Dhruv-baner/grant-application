@@ -4,6 +4,7 @@ import { api, ApiError } from "@/lib/api";
 import type { FormState } from "@/lib/form";
 import { applySuggestion, currentValue, isKnownField } from "@/lib/suggest";
 import type { SuggestResult, Suggestion } from "@/lib/types";
+import { SAMPLE_ENQUIRY_TEXT } from "@/lib/samples";
 import { useHealth } from "./Health";
 
 const MAX_BYTES = 4_000_000;
@@ -60,7 +61,10 @@ export function DocumentIntake({ form, onApply, demo = process.env.NEXT_PUBLIC_D
       <p className="max-w-prose text-sm text-muted">Paste the client's email or notes, or upload a PDF, Word file or text file. The AI suggests what goes in the form and shows the exact words it took each from. Nothing is filled in until you accept it, and costs are only taken if the document states them.</p>
       {demo && <p className="text-sm"><strong className="font-semibold text-caution">Demo</strong> Paste made-up or sample text only. This site is public.</p>}
       {!on && <p className="text-sm text-muted">Disabled. No API key is set, so documents cannot be read. You can still fill in the form by hand.</p>}
-      <label htmlFor="doc-text" className="label font-normal">Paste text</label>
+      <div className="flex flex-wrap items-baseline justify-between gap-4">
+        <label htmlFor="doc-text" className="label font-normal">Paste text</label>
+        <button type="button" className="link text-sm" disabled={!on || busy || !!file} onClick={() => { setText(SAMPLE_ENQUIRY_TEXT); setError(null); }}>Use the sample enquiry</button>
+      </div>
       <textarea id="doc-text" className="input" rows={5} value={text} disabled={!on || busy || !!file} maxLength={200000} onChange={(e) => setText(e.target.value)} />
       <div className="flex flex-wrap items-center gap-4">
         <input ref={picker} type="file" className="sr-only" aria-label="Upload a file" accept=".pdf,.docx,.txt,.md,.eml" disabled={!on || busy}

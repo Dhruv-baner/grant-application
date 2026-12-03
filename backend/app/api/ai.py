@@ -193,7 +193,7 @@ def ai_rewrite(enquiry_id: int, body: RewriteBody = RewriteBody(), session: Sess
     used = f" using {len(pairs)} answer{'s' if len(pairs) != 1 else ''}" if pairs else ""
     _guard(lambda: repo.add_ai_version(session, enquiry.id, new, f"AI rewrite of version {current.version}{used}",
                                        "ai_rewrite", model=get_settings().model_for("writer"), answers=len(pairs)))
-    return _detail(repo.get(session, enquiry.id))
+    return _detail(repo.get(session, enquiry.id), session=session)
 
 
 @router.post("/enquiries/{enquiry_id}/ai/translate", response_model=EnquiryDetail)
@@ -209,4 +209,4 @@ def ai_translate(enquiry_id: int, session: Session = Depends(get_session), llm: 
     _guard(lambda: repo.add_ai_version(session, enquiry.id, result.draft, f"German translation of version {current.version}",
                                        "ai_translate", model=get_settings().model_for("translate"),
                                        back_translation=bool(result.draft.back_translation)))
-    return _detail(repo.get(session, enquiry.id))
+    return _detail(repo.get(session, enquiry.id), session=session)

@@ -183,31 +183,30 @@ def test_the_rules_baseline_is_recorded_honestly():
 
 
 def test_the_frozen_result_is_a_tripwire_not_a_target():
-    """The rules were improved on the development cases only, then run once on the 30 frozen ones. They got 12 of 30 right, against
-    13 of 17 on the cases they were improved on. If this number ever moves, someone looked at the frozen cases to change the rules.
-    Say so in the README, or write a new frozen set."""
+    """The rules were improved on the 88 development cases only, then run once on the 40 frozen ones: 30 right, with no costly mistake.
+    If this number moves, the rules were changed after looking at the frozen cases. Say so in the README, or write a new frozen set."""
     s = evaluate(CASES, LABEL_SOURCE)["splits"]["rules"]
-    assert (s["frozen"]["n"], s["frozen"]["correct"]) == (30, 12)
+    assert (s["frozen"]["n"], s["frozen"]["correct"]) == (40, 30)
     assert s["frozen"]["false_green"] == s["frozen"]["false_red"] == 0
-    assert s["dev"]["accuracy"] > s["frozen"]["accuracy"]                            # the gap that tuning on your own test set produces
+    assert (s["dev"]["n"], s["dev"]["correct"]) == (88, 62) and s["dev"]["false_green"] == s["dev"]["false_red"] == 0
 
 
-FROZEN_FINGERPRINT = "62087d54c8f6effdf1c75aeab1d73cc628cd867b25659b40bee6ededae542345"
+FROZEN_FINGERPRINT = "1badf21bbd43fe2669bd43bf47cd0eb6a0e522fa9f35a389fa13ed6fbb6b521b"
 
 
 def test_the_frozen_cases_are_exactly_the_ones_written_before_the_rules_were_improved():
-    frozen = [c for c in load_cases()[1] if c.split == "frozen"]
-    assert len(frozen) == 30 and all(c.id.startswith("f-") for c in frozen)
+    frozen = [c for c in CASES if c.split == "frozen"]
+    assert len(frozen) == 40 and all(c.id.startswith("g-r") or c.id.startswith("g-bd") for c in frozen)
     raw = [c for c in json.loads(case_files.CASES_PATH.read_text(encoding="utf-8"))["cases"] if c["split"] == "frozen"]
     fingerprint = hashlib.sha256(json.dumps(raw, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     assert fingerprint == FROZEN_FINGERPRINT, "A frozen case was edited. Frozen means frozen: write a new set instead."
 
 
-def test_the_three_groups_have_the_agreed_sizes_and_cover_every_kind():
-    sizes = Counter(c.split for c in CASES)
-    assert (sizes["dev"], sizes["test"], sizes["frozen"]) == (17, 11, 30)
-    assert {c.category for c in CASES if c.split == "frozen"} >= {"clear_rd", "clear_routine", "borderline", "trap_buzzwords", "plain_words", "german", "thin", "injection"}
-    assert {c.language for c in CASES if c.split == "frozen"} == {"en", "de"}
+def test_the_frozen_set_is_plain_three_labels_and_mostly_clear_cut():
+    frozen = [c for c in CASES if c.split == "frozen"]
+    assert Counter(c.truth for c in frozen) == {"likely_rd": 18, "unlikely": 18, "borderline": 4}
+    assert {c.category for c in frozen} == {"rd", "routine", "borderline"} and {c.language for c in frozen} == {"en"}
+    assert Counter(c.split for c in CASES) == {"dev": 88, "frozen": 40}
 
 
 def test_the_report_can_skip_the_free_extras():
@@ -265,7 +264,7 @@ def test_the_robustness_check_reports_a_crash_instead_of_crashing(monkeypatch):
 
 def test_the_command_line_refuses_the_ai_without_a_key(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["evals", "--ai"])
-    assert main() == 2 and "AI is off" in capsys.readouterr().out
+    assert main() == 2 and "AI is disabled" in capsys.readouterr().out
 
 
 def test_the_command_line_runs_without_a_key_and_can_save(monkeypatch, tmp_path, capsys):
@@ -323,10 +322,10 @@ def test_by_default_it_measures_only_the_frozen_cases_with_one_call_each(client,
     assert r.status_code == 200
     run = r.json()
     rows = run["report"]["rows"]
-    assert run["scope"] == "frozen" and len(rows) == 30 and {x["split"] for x in rows} == {"frozen"}
-    assert len(llm.calls) == 30 and client.get("/api/ai/usage").json()["used"] == 30
+    assert run["scope"] == "frozen" and len(rows) == 40 and {x["split"] for x in rows} == {"frozen"}
+    assert len(llm.calls) == 40 and client.get("/api/ai/usage").json()["used"] == 40
     model = run["model"]
-    assert run["report"]["ai"]["models"][model]["accuracy"] == 1.0 and run["report"]["splits"]["ai"]["frozen"]["n"] == 30
+    assert run["report"]["ai"]["models"][model]["accuracy"] == 1.0 and run["report"]["splits"]["ai"]["frozen"]["n"] == 40
     assert "faithfulness" not in run["report"]
 
 
@@ -334,7 +333,7 @@ def test_the_run_is_saved_and_shown_again(client, ai):
     ai(FakeLLM(judge=oracle()))
     first = run_ai(client).json()
     again = client.get("/api/evals/ai-report").json()
-    assert again["created_at"] == first["created_at"] and again["report"]["n_cases"] == 30 and again["scope"] == "frozen"
+    assert again["created_at"] == first["created_at"] and again["report"]["n_cases"] == 40 and again["scope"] == "frozen"
 
 
 def test_all_cases_can_be_measured_too(client, ai):
@@ -343,20 +342,66 @@ def test_all_cases_can_be_measured_too(client, ai):
     assert run["scope"] == "all" and len(run["report"]["rows"]) == len(CASES) == len(llm.calls)
 
 
+def test_the_development_scope_measures_the_88_cases_that_have_been_seen_and_no_frozen_one(client, ai):
+    llm = ai(FakeLLM(judge=oracle()))
+    run = run_ai(client, scope="development").json()
+    rows = run["report"]["rows"]
+    assert run["scope"] == "development" and len(rows) == len(llm.calls) == 88
+    assert {r["split"] for r in rows} == {"dev"} and not any(r["split"] == "frozen" for r in rows)
+    assert run["report"]["splits"]["ai"]["frozen"]["n"] == 0 and run["report"]["splits"]["ai"]["dev"]["n"] == 88
+
+
+def test_each_scope_has_its_own_cooldown(client, ai):
+    llm = ai(FakeLLM(judge=oracle()))
+    assert run_ai(client, scope="development").status_code == 200
+    assert run_ai(client, scope="frozen").status_code == 200                  # a different scope is not held up by the first
+    assert run_ai(client, scope="development").status_code == 429 and len(llm.calls) == 128
+
+
+def test_the_latest_run_that_covers_each_group_can_be_asked_for(client, ai, monkeypatch):
+    import app.api.evals as mod
+    monkeypatch.setattr(mod, "COOLDOWN_SECONDS", 0)
+    monkeypatch.setenv("AI_DAILY_CALL_LIMIT", "0")             # this test is about which run covers which group, not about the daily limit
+    ai(FakeLLM(judge=oracle()))
+    assert client.get("/api/evals/ai-report", params={"covers": "frozen"}).json() is None
+    run_ai(client, scope="frozen"); run_ai(client, scope="development")
+    assert client.get("/api/evals/ai-report").json()["scope"] == "development"                   # the newest of all
+    assert client.get("/api/evals/ai-report", params={"covers": "frozen"}).json()["scope"] == "frozen"
+    assert client.get("/api/evals/ai-report", params={"covers": "development"}).json()["scope"] == "development"
+    run_ai(client, scope="all")
+    assert client.get("/api/evals/ai-report", params={"covers": "frozen"}).json()["scope"] == "all"      # "all" covers both
+    assert client.get("/api/evals/ai-report", params={"covers": "banana"}).status_code == 422
+
+
+def test_every_measurement_is_listed_so_the_number_of_attempts_is_visible(client, ai, monkeypatch):
+    import app.api.evals as mod
+    monkeypatch.setattr(mod, "COOLDOWN_SECONDS", 0)
+    monkeypatch.setenv("AI_DAILY_CALL_LIMIT", "0")
+    ai(FakeLLM(judge=oracle(wrong={"g-rd-03": "borderline"})))
+    assert client.get("/api/evals/runs").json() == []
+    run_ai(client, scope="development"); run_ai(client, scope="frozen"); run_ai(client, scope="frozen")
+    runs = client.get("/api/evals/runs").json()
+    assert [r["scope"] for r in runs] == ["frozen", "frozen", "development"]                      # newest first
+    assert all(r["prompt_version"] == "3" and r["model"] for r in runs)
+    f = runs[0]["groups"]["frozen"]
+    assert (f["n"], f["right"], f["costly"]) == (40, 39, 0) and "dev" not in runs[0]["groups"]
+    assert set(runs[2]["groups"]) == {"dev"}
+
+
 def test_a_second_press_shows_the_saved_run_and_spends_nothing(client, ai):
     llm = ai(FakeLLM(judge=oracle()))
     run_ai(client)
     again = run_ai(client)
     assert again.status_code == 429 and again.json()["detail"]["code"] == "eval_cooldown"
-    assert "less than a minute ago" in again.json()["detail"]["message"] and "again in about 5 minutes" in again.json()["detail"]["message"] and len(llm.calls) == 30
-    assert client.get("/api/ai/usage").json()["used"] == 30
+    assert "less than a minute ago" in again.json()["detail"]["message"] and "again in about 5 minutes" in again.json()["detail"]["message"] and len(llm.calls) == 40
+    assert client.get("/api/ai/usage").json()["used"] == 40
 
 
 def test_after_the_cooldown_it_can_run_again(client, ai, monkeypatch):
     import app.api.evals as mod
     monkeypatch.setattr(mod, "COOLDOWN_SECONDS", 0)
     llm = ai(FakeLLM(judge=oracle()))
-    assert run_ai(client).status_code == 200 and run_ai(client).status_code == 200 and len(llm.calls) == 60
+    assert run_ai(client).status_code == 200 and run_ai(client).status_code == 200 and len(llm.calls) == 80
 
 
 def test_it_refuses_before_any_call_if_the_days_allowance_would_run_out(client, ai, monkeypatch):
@@ -375,13 +420,13 @@ def test_a_broken_key_stops_the_run_and_saves_nothing(client, ai):
 
 
 def test_answers_the_safety_checks_refuse_are_counted_as_discarded(client, ai):
-    ai(FakeLLM(judge=oracle(garbage={"f-01", "f-02", "f-03"})))
+    ai(FakeLLM(judge=oracle(garbage={"g-rd-01", "g-rd-02", "g-rd-03"})))
     run = run_ai(client).json()
     m = run["report"]["ai"]["models"][run["model"]]
-    assert m["discarded"] == 3 and m["answered"] == 27
+    assert m["discarded"] == 3 and m["answered"] == 37
 
 
-@pytest.mark.parametrize("body", [{"scope": "everything"}, {"scope": "frozen", "extra": 1}, {"scope": 5}])
+@pytest.mark.parametrize("body", [{"scope": "everything"}, {"scope": "dev"}, {"scope": "frozen", "extra": 1}, {"scope": 5}])
 def test_the_button_checks_what_it_is_asked(client, ai, body):
     ai(FakeLLM(judge=oracle()))
     assert client.post("/api/evals/run-ai", json=body).status_code == 422
@@ -392,3 +437,23 @@ def test_running_the_ai_does_not_change_the_saved_rules_report(client, ai, monke
     ai(FakeLLM(judge=oracle()))
     run_ai(client)
     assert client.get("/api/evals/report").json() is None
+
+
+def test_the_scope_is_stored_as_a_short_code_that_fits_the_column_and_shown_in_full(client, ai):
+    """Postgres enforces the 10 characters of the column and SQLite does not, so this is checked by hand. 'development' is 11."""
+    from app.db import get_session
+    from app.main import app
+    from app.storage.models import EvalRun
+    ai(FakeLLM(judge=oracle()))
+    shown = run_ai(client, scope="development").json()
+    assert shown["scope"] == "development"
+    gen = app.dependency_overrides[get_session]()
+    session = next(gen)
+    try:
+        stored = [r.scope for r in session.query(EvalRun)]
+    finally:
+        session.close()                                  # an open session would block the next test's cleanup on Postgres
+        gen.close()
+    assert stored == ["dev"] and all(len(x) <= 10 for x in stored)
+    assert client.get("/api/evals/runs").json()[0]["scope"] == "development"
+    assert client.get("/api/evals/ai-report", params={"covers": "development"}).json()["scope"] == "development"

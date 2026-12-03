@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { ClearQueue } from "@/components/ClearQueue";
 import { Pipeline } from "@/components/Pipeline";
 import { QueueList } from "@/components/QueueList";
 import { ErrorBox, PageTitle, Skeleton } from "@/components/ui";
 import { api } from "@/lib/api";
 import { STATUS_LABEL } from "@/lib/format";
 import { useLoad } from "@/lib/hooks";
+import { savedRows } from "@/lib/queue";
 import type { Status } from "@/lib/types";
 
 type Filter = "all" | Status;
@@ -38,7 +40,7 @@ export default function QueuePage() {
   return (
     <div className="space-y-10">
       <div className="space-y-2">
-        <PageTitle title="Enquiries"><Link href="/new" className="btn">New enquiry</Link></PageTitle>
+        <PageTitle title="Enquiries"><div className="flex flex-wrap gap-4"><Link href="/demo" className="btn-quiet">Start the demo</Link><Link href="/new" className="btn">New enquiry</Link></div></PageTitle>
         <p className="max-w-prose text-muted">Every client enquiry and where its draft stands. Open one to read the draft, see the reasoning in the margin, and sign it off.</p>
       </div>
 
@@ -55,14 +57,15 @@ export default function QueuePage() {
           <h2 className="font-serif text-lg font-semibold">Nothing here yet</h2>
           <p className="max-w-prose text-muted">Start with a client enquiry, or load the samples. They are four invented companies, so you can see how it all works before you use real ones.</p>
           <div className="flex flex-wrap gap-4">
-            <Link href="/new" className="btn">New enquiry</Link>
+            <Link href="/demo" className="btn">Start the demo</Link>
+            <Link href="/new" className="btn-quiet">New enquiry</Link>
             <button className="btn-quiet" onClick={loadSamples} disabled={seeding}>{seeding ? "Loading…" : "Load sample enquiries"}</button>
           </div>
           {seedError && <p className="err" role="alert">{seedError}</p>}
         </div>
       )}
 
-      {data && data.length > 0 && <Pipeline rows={data} />}
+      {data && savedRows(data).length > 0 && <Pipeline rows={savedRows(data)} />}
 
       {data && data.length > 0 && (
         <div className="space-y-4">
@@ -83,6 +86,7 @@ export default function QueuePage() {
             : <p className="border-t border-ink py-10 text-muted">Nothing matches that. Clear the search, or try another status.</p>}
         </div>
       )}
+      <ClearQueue onCleared={reload} />
     </div>
   );
 }

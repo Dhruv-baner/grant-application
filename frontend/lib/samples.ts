@@ -35,3 +35,6 @@ export const SAMPLES: { id: string; label: string; form: (year: number) => FormS
     }),
   },
 ];
+
+/** The brief's sample enquiry, as the client might send it. For the "Start from a document" box. Fictional. */
+export const SAMPLE_ENQUIRY_TEXT = "Musterfeld Sensorik GmbH, Augsburg, makes vibration sensors for industrial pumps. 85 employees, annual revenue about EUR 14 million.\n\nThey want a sensor that warns of bearing damage in a pump weeks before it fails, running on a small battery-powered chip. Nobody knows yet whether the early signal of damage can be told apart from normal pump noise with so little computing power on the chip. They are testing three signal-processing methods on a test rig. The project started in March 2025.\n\nFour engineers work on it, each about 60% of their time. For 2026 they expect about EUR 280,000 in personnel costs for that time, EUR 50,000 for a university lab that runs part of the signal-processing research under contract, and EUR 20,000 depreciation on the test rig. They are claiming for 2026.";
